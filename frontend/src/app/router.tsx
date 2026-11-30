@@ -58,11 +58,14 @@ const WorkitemDetailPage = lazyWithChunkReload(() => import('@/features/workitem
   .then(module => ({ default: module.WorkitemDetailPage })));
 const PrdDesignWorkbench = lazyWithChunkReload(() => import('@/features/prd/PrdDesignWorkbench')
   .then(module => ({ default: module.PrdDesignWorkbench })));
+const PrdSharedReviewPage = lazyWithChunkReload(() => import('@/features/prd/PrdSharedReviewPage')
+  .then(module => ({ default: module.PrdSharedReviewPage })));
 const ReposHubPage = lazyWithChunkReload(() => import('@/features/repo/ReposHubPage')
   .then(module => ({ default: module.ReposHubPage })));
 
 export function createAppRoutes(): RouteObject[] {
   const routes: RouteObject[] = [
+    { path: '/design-reviews/:token', element: <RouteGuard requireWorkspace={false}><PrdSharedReviewPage /></RouteGuard> },
     { path: '/api/share/workitems/:token/:kind/:id', element: <SharedArtifactPage /> },
     {
       element: <AppLayout helpCenter />,

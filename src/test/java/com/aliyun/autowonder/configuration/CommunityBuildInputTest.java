@@ -19,7 +19,8 @@ class CommunityBuildInputTest {
         String inputs = String.join("\n",
                 Files.readString(Path.of("pom.xml")),
                 Files.readString(Path.of("frontend/.npmrc")),
-                Files.readString(Path.of("frontend/package-lock.json")),
+                Files.readString(Path.of("frontend/pnpm-lock.yaml")),
+                Files.readString(Path.of("frontend/pnpm-workspace.yaml")),
                 Files.readString(Path.of("APP-META/docker-config/Dockerfile")),
                 Files.readString(Path.of("docs/autowonder-schema.sql")),
                 activeApplicationConfiguration()).toLowerCase(Locale.ROOT);

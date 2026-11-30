@@ -30,10 +30,10 @@ Use `useLocale()` for locale selection. Use the singleton-aware `formatDateTime`
 From `frontend/`, run:
 
 ```sh
-npm run check:i18n
+pnpm run check:i18n
 node --test scripts/check-i18n.test.mjs
-VITEST_MAX_THREADS=4 VITEST_MIN_THREADS=1 npm run test:run
-npm run build
+VITEST_MAX_THREADS=4 VITEST_MIN_THREADS=1 pnpm run test:run
+pnpm run build
 ```
 
 The AST gate finds JSX text, known visible properties, messages and Chinese literals. It cannot prove all data flows; review runtime/backend text and uncaught English constants manually. Reduce exact legacy entries as modules migrate. Add a live language-switch test around actual `RouterProvider` consumers, and verify user input and canonical payload values survive switching.

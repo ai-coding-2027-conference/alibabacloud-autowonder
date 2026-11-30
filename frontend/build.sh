@@ -10,10 +10,10 @@ STATIC_DIR="$PROJECT_ROOT/src/main/resources/static"
 
 echo "==> Installing frontend dependencies..."
 cd "$FRONTEND_DIR"
-npm ci --include=optional --prefer-offline --cache "$PROJECT_ROOT/target/npm-cache"
+pnpm install --frozen-lockfile --prod=false --prefer-offline
 
 echo "==> Building frontend (production)..."
-npm run build
+pnpm run build
 
 echo "==> Copying dist/ to $STATIC_DIR..."
 rm -rf "$STATIC_DIR"

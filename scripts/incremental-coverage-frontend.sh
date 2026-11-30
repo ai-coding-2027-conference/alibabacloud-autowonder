@@ -4,7 +4,7 @@
 #   ./scripts/incremental-coverage-frontend.sh [BASE_SHA] [HEAD_SHA]
 # 默认对比 origin/master..HEAD，只统计本分支新增行（语句/分支）的覆盖情况。
 # 门槛：行 >= 80%，分支 >= 80%。
-# 依赖：@vitest/coverage-v8@0.34.6（--no-save 安装，不污染 lockfile）。
+# 依赖：前端锁文件中的 Vitest 和覆盖率插件。
 set -euo pipefail
 
 BASE_SHA="${1:-origin/master}"
@@ -22,20 +22,13 @@ if ! git rev-parse --verify -q "${BASE_SHA}" >/dev/null; then
   exit 2
 fi
 
-# vitest coverage provider 未随 lockfile 分发，按需临时安装（不写 package.json/lock）。
 if [[ ! -d node_modules/@vitest/coverage-v8 ]]; then
-  echo "== 安装 @vitest/coverage-v8（--no-save，不改 lockfile）=="
-  npm install --no-save --no-package-lock @vitest/coverage-v8@0.34.6 >/dev/null
-fi
-# 本机 node_modules 只有 darwin-x64 的 esbuild 二进制时补 arm64（同样不落 lockfile）。
-if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" ]] \
-   && [[ ! -d node_modules/@esbuild/darwin-arm64 ]]; then
-  npm install --no-save --no-package-lock @esbuild/darwin-arm64@0.18.20 >/dev/null
+  pnpm install --frozen-lockfile
 fi
 
 echo "== 前端增量覆盖度：${BASE_SHA}..${HEAD_SHA} =="
 rm -rf .cov-inc
-npx vitest run --coverage.enabled --coverage.reporter=json \
+pnpm exec vitest run --coverage.enabled --coverage.reporter=json \
   --coverage.reportsDirectory=.cov-inc \
   src/features/auth/ src/features/platform/ src/features/profile/ src/features/settings/ src/shared/hooks/ src/shared/
 

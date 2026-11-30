@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start both frontend dev server and Java backend locally (for development).
 # Usage: ./start-local.sh
-# Requires: Java 21, Maven, Node.js 18+
+# Requires: Java 21, Maven, Node.js 22.12+, pnpm
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -22,8 +22,8 @@ BACKEND_PID=$!
 
 echo "==> Starting frontend dev server (port 3000, proxy → localhost:7001)..."
 cd "$PROJECT_ROOT/frontend"
-npm install --prefer-offline 2>/dev/null || npm install
-npx vite --port 3000 &
+pnpm install --frozen-lockfile --prefer-offline
+pnpm exec vite --port 3000 &
 FRONTEND_PID=$!
 
 echo ""

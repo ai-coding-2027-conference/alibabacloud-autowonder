@@ -43,7 +43,7 @@ case "$action" in
   ui)
     cd "$root/frontend"
     export AW_LOCAL_API_URL="http://127.0.0.1:$RESOLVED_APP_PORT"
-    exec npm run dev -- --host 127.0.0.1
+    exec pnpm run dev --host 127.0.0.1
     ;;
   *) printf 'Usage: bash scripts/local-dev.sh {init|start|stop|status|rebuild|backend|ui}\n' >&2; exit 2 ;;
 esac

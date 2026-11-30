@@ -8,9 +8,12 @@ export default defineConfig({
   plugins: [react(), {
     name: 'autowonder-dev-server',
     apply: 'serve',
-    config(config, { mode }) {
+    config(config, { mode, isPreview }) {
       const hostedPreview = config.base?.startsWith('/design-preview/');
       return {
+        ...(hostedPreview && mode === 'autowonder' && !isPreview && {
+          experimental: { bundledDev: true },
+        }),
         server: {
           strictPort: config.server?.strictPort ?? (mode !== 'autowonder'),
           ...(!hostedPreview && {

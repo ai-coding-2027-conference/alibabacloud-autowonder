@@ -192,4 +192,6 @@ export function createAppRoutes(): RouteObject[] {
   return routes.map(protect);
 }
 
-export const router = createBrowserRouter(createAppRoutes());
+export const router = createBrowserRouter(createAppRoutes(), {
+  basename: import.meta.env.BASE_URL,
+});

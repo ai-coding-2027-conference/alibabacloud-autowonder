@@ -6,11 +6,22 @@ const apiTarget = process.env.AW_LOCAL_API_URL || 'http://localhost:7001';
 
 export default defineConfig({
   plugins: [react(), {
-    name: 'browser-local-vite-origin',
+    name: 'autowonder-dev-server',
     apply: 'serve',
-    config(config) {
-      // CLI --port has been merged before this hook; asset URLs must match it.
-      return { server: { origin: `http://127.0.0.1:${config.server?.port ?? 3000}` } };
+    config(config, { mode }) {
+      const hostedPreview = config.base?.startsWith('/design-preview/');
+      return {
+        server: {
+          strictPort: config.server?.strictPort ?? (mode !== 'autowonder'),
+          ...(!hostedPreview && {
+            // CLI --port has been merged before this hook.
+            origin: `http://127.0.0.1:${config.server?.port ?? 3000}`,
+            proxy: {
+              '/design-preview': { target: apiTarget, changeOrigin: true, ws: true },
+            },
+          }),
+        },
+      };
     },
   }],
   // Java deployments replace the entire asset set. Keep all executable code and
@@ -30,7 +41,6 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 3000,
-    strictPort: true,
     cors: {
       origin: [
         /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/,
@@ -44,11 +54,6 @@ export default defineConfig({
       },
       '/ws': {
         target: apiTarget.replace(/^http/, 'ws'),
-        ws: true,
-      },
-      '/design-preview': {
-        target: apiTarget,
-        changeOrigin: true,
         ws: true,
       },
       '/preview-inspector': {

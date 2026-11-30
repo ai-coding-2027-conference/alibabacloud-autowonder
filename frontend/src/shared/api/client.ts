@@ -386,6 +386,8 @@ async function handleUnauthorized(
 }
 
 export const apiClient = axios.create({
+  // Hosted previews share the platform origin. Business API paths start at /api,
+  // independently of the Vite base used for preview routes and assets.
   baseURL: '',
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },

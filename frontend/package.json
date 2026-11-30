@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:autowonder": "vite --mode autowonder",
     "build": "npm run check:i18n && tsc -b && vite build && vite build --config vite.inspector.config.mjs",
     "preview": "vite preview",
     "test": "vitest",

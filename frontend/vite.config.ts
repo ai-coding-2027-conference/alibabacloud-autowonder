@@ -1,11 +1,17 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { pathToFileURL } from 'node:url';
 
 const apiTarget = process.env.AW_LOCAL_API_URL || 'http://localhost:7001';
+const autowonderPluginPath = process.env.AUTOWONDER_VITE_PLUGIN;
+const autowonderPlugin = autowonderPluginPath
+  ? import(pathToFileURL(autowonderPluginPath).href).then(({ default: previewPlugin }) => previewPlugin())
+  : undefined;
 
 export default defineConfig({
-  plugins: [react(), {
+  base: autowonderPluginPath ? process.env.VITE_BASE : undefined,
+  plugins: [react(), autowonderPlugin, {
     name: 'autowonder-dev-server',
     apply: 'serve',
     config(config, { mode, isPreview }) {
@@ -43,7 +49,7 @@ export default defineConfig({
   },
   server: {
     host: '127.0.0.1',
-    port: 3000,
+    port: autowonderPluginPath ? Number(process.env.PORT ?? 3000) : 3000,
     cors: {
       origin: [
         /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/,

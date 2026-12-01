@@ -1,0 +1,9 @@
+{
+  "demo": {
+    "start": ["pnpm", "--dir", "frontend", "run", "dev:autowonder"],
+    "port": 3000
+  },
+  "autowonder": {
+    "managedVite": true
+  }
+}

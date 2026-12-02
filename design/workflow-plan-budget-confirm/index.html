@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1280" />
+    <title>AutoWonder · 交付规划（预算约束与人工确认）原型</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="aw-topbar">
+      <div class="aw-brand">
+        <span class="aw-logo">AW</span>
+        <span class="aw-brand-name">AutoWonder</span>
+        <span class="aw-brand-sub">Workspace</span>
+      </div>
+      <nav class="aw-crumb" aria-label="面包屑">
+        <span>工作项</span><span class="aw-sep">/</span><span class="aw-crumb-current">新建工作项</span>
+      </nav>
+      <div class="aw-top-right">
+        <span class="aw-env-tag">原型预览 · 模拟数据</span>
+        <span class="aw-avatar" title="当前登录人（模拟）">AI</span>
+      </div>
+    </header>
+
+    <main class="aw-page">
+      <section class="aw-create-col" aria-label="创建工单（占位）">
+        <div class="aw-form-head">
+          <span class="aw-back">← 返回列表</span>
+          <h1 class="aw-form-title">新建工作项</h1>
+        </div>
+
+        <div class="aw-card aw-create-card">
+          <div class="aw-field">
+            <label class="aw-label">工单类型</label>
+            <div class="aw-segmented" id="work-type-group" role="radiogroup" aria-label="工单类型">
+              <button type="button" class="aw-seg" data-worktype="REQ">需求</button>
+              <button type="button" class="aw-seg" data-worktype="BUG">缺陷</button>
+              <button type="button" class="aw-seg" data-worktype="TASK">任务</button>
+            </div>
+            <p class="aw-field-hint">类型会同步右侧交付规划；切换后旧预览需重新生成。</p>
+          </div>
+          <div class="aw-field">
+            <label class="aw-label" for="mock-title">标题</label>
+            <input id="mock-title" class="aw-input" placeholder="例如：支持按预算预览交付步骤" />
+          </div>
+          <div class="aw-field">
+            <label class="aw-label" for="mock-desc">描述</label>
+            <textarea id="mock-desc" class="aw-textarea" rows="5" placeholder="描述背景、目标与验收条件"></textarea>
+          </div>
+          <div class="aw-create-row">
+            <div class="aw-field">
+              <label class="aw-label" for="mock-priority">优先级</label>
+              <select id="mock-priority" class="aw-select">
+                <option>P2 中</option>
+                <option>P1 高</option>
+                <option>P3 低</option>
+              </select>
+            </div>
+            <div class="aw-field">
+              <label class="aw-label">附件</label>
+              <div class="aw-attach-placeholder">拖拽或点击上传（占位）</div>
+            </div>
+          </div>
+          <div class="aw-create-foot">
+            <button type="button" class="aw-btn aw-btn-primary" id="mock-create">创建工单</button>
+            <button type="button" class="aw-btn" id="mock-cancel">取消</button>
+          </div>
+        </div>
+        <p class="aw-create-note">
+          左侧为现有创建页的占位复刻；交付规划是页面旁的<strong>独立入口</strong>，不参与提交，确认也不会创建工单。
+        </p>
+      </section>
+
+      <aside class="aw-plan-col">
+        <section class="aw-workflow-plan" data-testid="workflow-plan-panel" aria-label="交付规划">
+          <div class="aw-plan-head">
+            <div>
+              <div class="aw-plan-title">交付规划</div>
+              <p class="aw-plan-hint">在创建工单前估算必做与可选步骤；确认只记录审计，不会启动交付。</p>
+            </div>
+            <span class="aw-rules-badge" id="rules-badge">workflow-plan-v1</span>
+          </div>
+
+          <div class="aw-demo-console" aria-label="原型演示控制台">
+            <div class="aw-demo-title">演示场景 <span>（仅原型，用于评审各状态）</span></div>
+            <div class="aw-demo-chips" id="demo-chips">
+              <button type="button" class="aw-chip" data-scenario="feasible">可行草案</button>
+              <button type="button" class="aw-chip" data-scenario="missing-capability">缺少能力</button>
+              <button type="button" class="aw-chip" data-scenario="budget-short">预算不足</button>
+              <button type="button" class="aw-chip" data-scenario="optional-tie">可选决胜</button>
+              <button type="button" class="aw-chip" data-scenario="readonly">只读成员</button>
+              <button type="button" class="aw-chip" data-scenario="stale-rules">规则过期</button>
+              <button type="button" class="aw-chip" data-scenario="cross-space">跨空间仓库</button>
+              <button type="button" class="aw-chip" data-scenario="reorder">能力换序（S1）</button>
+              <button type="button" class="aw-chip aw-chip-ghost" data-scenario="reset">重置</button>
+            </div>
+          </div>
+
+          <div id="readonly-notice" class="aw-readonly-notice" hidden>
+            只读成员仅可查看能力说明；预览与确认需要写权限。
+          </div>
+
+          <div id="plan-fields">
+            <div class="aw-field-row">
+              <label class="aw-plan-field" for="plan-repo">
+                <span>仓库</span>
+                <select id="plan-repo" class="aw-select"></select>
+              </label>
+              <label class="aw-plan-field" for="plan-team">
+                <span>团队</span>
+                <select id="plan-team" class="aw-select"></select>
+              </label>
+            </div>
+
+            <div class="aw-plan-field">
+              <span>可用能力 <em class="aw-plan-sub">（仅可选所选团队可见角色）</em></span>
+              <div id="capability-chips" class="aw-cap-chips"></div>
+              <div id="capability-empty" class="aw-cap-empty" hidden>先选择团队，才会列出可见能力。</div>
+            </div>
+
+            <label class="aw-plan-field" for="plan-budget">
+              <span>预算（分钟）</span>
+              <input id="plan-budget" class="aw-input aw-input-number" type="number" min="1" max="2400" step="1" />
+              <em class="aw-plan-sub">1–2400 的整数分钟；必做合计超出预算时会明确阻塞。</em>
+            </label>
+          </div>
+
+          <div id="hidden-repo-note" class="aw-hidden-repo-note" hidden>
+            请求尝试引用跨空间仓库 #90099（不在本空间可选范围）。
+          </div>
+
+          <div id="plan-error" class="aw-plan-error" hidden></div>
+          <div id="plan-result"></div>
+
+          <details class="aw-rules-catalog" id="rules-catalog">
+            <summary>查看规则目录（当前版本 <span id="rules-catalog-version">v1</span>）</summary>
+            <div id="rules-catalog-body"></div>
+          </details>
+
+          <div class="aw-audit-strip">
+            <span>工单事件 <b id="counter-workitem">0</b></span>
+            <span>派发事件 <b id="counter-dispatch">0</b></span>
+            <span>计划运行事件 <b id="counter-planrun">0</b></span>
+            <span class="aw-audit-sep"></span>
+            <span id="confirm-count">已确认回执 0 条</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="aw-devbar">
+      <span>产品原型 · 模拟数据 · 仅桌面 Web（≥1280px）</span>
+      <span>确认只写规划确认审计：不创建/修改工单、不指派、不排期、不触发执行</span>
+    </footer>
+
+    <div id="toast" class="aw-toast" hidden></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

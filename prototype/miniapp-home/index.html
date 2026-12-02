@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1280" />
+  <title>AutoWonder 小程序 · 首页</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9.5 6l5.5 12"/><path d="M6.2 14h6.6"/><path d="M17 10v8"/><path d="M17 10c0-1.8 1.2-3 2.9-3"/></svg>
+        </span>
+        <span class="brand-name">AutoWonder</span>
+        <span class="brand-tag">小程序</span>
+      </div>
+      <button class="workspace-switch" type="button" data-toast="原型演示：切换空间（当前 AutoWonder自迭代）">
+        <span class="ws-dot" aria-hidden="true"></span>
+        AutoWonder自迭代
+        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" type="button" aria-label="帮助中心" data-toast="原型演示：打开帮助中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <div class="bell-wrap">
+        <button class="icon-btn" type="button" id="bellBtn" aria-label="通知，有未读消息" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 19a2 2 0 0 1-3.4 0"/></svg>
+          <span class="bell-dot" aria-hidden="true"></span>
+        </button>
+        <div class="bell-pop" id="bellPop" hidden>
+          <div class="bell-pop-head">通知<span>2 条未读</span></div>
+          <button class="bell-item" type="button" data-toast="原型演示：打开通知 #10286 设计评审">
+            <span class="bell-item-dot"></span>
+            <span><b>设计评审已提交</b><em>#10286 制作小程序的主页面 · 2 分钟前</em></span>
+          </button>
+          <button class="bell-item" type="button" data-toast="原型演示：打开通知 #10281 待决策">
+            <span class="bell-item-dot"></span>
+            <span><b>工单待你决策</b><em>#10281 Agent 评审通知支持批量已读 · 26 分钟前</em></span>
+          </button>
+          <button class="bell-more" type="button" data-toast="原型演示：查看全部通知">查看全部通知</button>
+        </div>
+      </div>
+      <div class="user-chip" data-toast="原型演示：打开个人菜单">
+        <span class="avatar" aria-hidden="true">ai</span>
+        <span class="user-name">ai_coding</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 id="greeting">下午好，ai_coding</h1>
+        <p class="hero-sub"><span id="todayText">12月2日 星期三</span><span class="dot-sep"></span>你今天有 <b>3</b> 项待处理，其中 <b class="warn">1</b> 项需要决策</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn ghost" type="button" id="refreshBtn">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+          刷新
+        </button>
+        <button class="btn primary" type="button" data-toast="原型演示：进入「发起工单」">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          发起工单
+        </button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="数据概览">
+      <article class="card stat">
+        <div class="stat-label">待我处理
+          <span class="tip" tabindex="0" data-tip="分配给「我」或等待我决策的未完成工单">?</span>
+        </div>
+        <div class="stat-value">3 <span class="unit">项</span></div>
+        <div class="stat-foot"><span class="pill amber">1 项待决策</span><span class="dim">较昨日 +1</span></div>
+      </article>
+      <article class="card stat">
+        <div class="stat-label">我在跟进</div>
+        <div class="stat-value">6 <span class="unit">项</span></div>
+        <div class="stat-foot"><span class="dim">我发起 4 · 我关注 2</span></div>
+      </article>
+      <article class="card stat">
+        <div class="stat-label">本周交付</div>
+        <div class="stat-value">12 <span class="unit">项</span></div>
+        <div class="stat-foot"><span class="pill green">+18.2%</span><span class="dim">对比上周</span>
+          <svg class="spark" viewBox="0 0 96 24" aria-hidden="true"><path d="M1 19 14 16 27 17 40 12 53 13 66 8 79 9 95 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+      </article>
+      <article class="card stat">
+        <div class="stat-label">智能体</div>
+        <div class="stat-value">8 <span class="unit">个</span></div>
+        <div class="stat-foot"><span class="pill blue">2 个执行中</span><span class="dim">含 1 个待评审</span></div>
+      </article>
+    </section>
+
+    <section class="quick" aria-label="快捷入口">
+      <button class="card quick-item" type="button" data-toast="原型演示：进入「新建工单」">
+        <span class="quick-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span class="quick-copy"><b>新建工单</b><em>描述需求，交给智能体</em></span>
+        <svg class="quick-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="card quick-item" type="button" data-toast="原型演示：进入「工单看板」">
+        <span class="quick-icon violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <span class="quick-copy"><b>工单看板</b><em>按状态查看交付进度</em></span>
+        <svg class="quick-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="card quick-item" type="button" data-toast="原型演示：进入「智能体广场」">
+        <span class="quick-icon cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1.2"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="quick-copy"><b>智能体广场</b><em>查看团队与评审任务</em></span>
+        <svg class="quick-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="card quick-item" type="button" data-toast="原型演示：进入「空间设置」">
+        <span class="quick-icon gray">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.5h4.4l.4-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+        </span>
+        <span class="quick-copy"><b>空间设置</b><em>成员、角色与状态模板</em></span>
+        <svg class="quick-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </section>
+
+    <div class="main-grid">
+      <section class="card queue" aria-labelledby="queueTitle">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2 class="card-title" id="queueTitle">行动队列</h2>
+            <span class="count-badge" id="queueCount">5</span>
+          </div>
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索工单标题或编号" autocomplete="off" aria-label="搜索工单" />
+          </div>
+        </div>
+        <div class="segmented" role="tablist" aria-label="行动队列筛选">
+          <button role="tab" aria-selected="true" class="seg active" data-filter="all">全部 <span>6</span></button>
+          <button role="tab" aria-selected="false" class="seg" data-filter="decision">待决策 <span>1</span></button>
+          <button role="tab" aria-selected="false" class="seg" data-filter="assigned">待我处理 <span>2</span></button>
+          <button role="tab" aria-selected="false" class="seg" data-filter="review">评审中 <span>1</span></button>
+        </div>
+        <ul class="queue-list" id="queueList" aria-live="polite"></ul>
+        <div class="queue-empty" id="queueEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="12" width="30" height="26" rx="4"/><path d="M16 21h16M16 27h10"/><path d="M18 12V8h12v4"/></svg>
+          </div>
+          <p class="empty-title">没有匹配的工单</p>
+          <p class="empty-desc">试试更换筛选条件或清空搜索关键词。</p>
+          <button class="btn ghost sm" type="button" id="clearFilterBtn">清空筛选</button>
+        </div>
+        <div class="card-foot">
+          <button class="link-btn" type="button" data-toast="原型演示：查看全部工单">查看全部工单 →</button>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <section class="card running" aria-labelledby="runningTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="runningTitle">执行中</h2>
+            <span class="live-dot"><span></span>实时</span>
+          </div>
+          <ul class="running-list">
+            <li>
+              <div class="running-row"><span class="wi-id">#10285</span><span class="running-title">小程序首页埋点接入</span><span class="running-pct">62%</span></div>
+              <div class="bar"><span style="width:62%"></span></div>
+              <div class="running-meta">全栈开发 · 预计 25 分钟后完成</div>
+            </li>
+            <li>
+              <div class="running-row"><span class="wi-id">#10280</span><span class="running-title">通知中心性能优化</span><span class="running-pct">35%</span></div>
+              <div class="bar"><span style="width:35%"></span></div>
+              <div class="running-meta">代码评审工程师 · 等待人工确认</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card activity" aria-labelledby="activityTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="activityTitle">空间动态</h2>
+            <button class="link-btn sm" type="button" data-toast="原型演示：查看全部动态">全部</button>
+          </div>
+          <ol class="activity-list">
+            <li><span class="avatar xs a1">产</span><div><p><b>产品经理</b> 提交了设计评审</p><em>#10286 制作小程序的主页面 · 2 分钟前</em></div></li>
+            <li><span class="avatar xs a2">评</span><div><p><b>代码评审工程师</b> 通过了一次评审</p><em>#10281 Agent 评审通知支持批量已读 · 26 分钟前</em></div></li>
+            <li><span class="avatar xs a3">开</span><div><p><b>全栈开发</b> 推送了设计分支</p><em>autowonder-design/10286-miniapp-home · 1 小时前</em></div></li>
+            <li><span class="avatar xs a4">ai</span><div><p><b>ai_coding</b> 创建了工单</p><em>#10286 制作小程序的主页面 · 2 小时前</em></div></li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="page-foot">
+      <span>AutoWonder 小程序 · 轻量伴生端 · 桌面 Web 预览</span>
+      <span class="sep"></span>
+      <span>设计规范：Crystal Edge（与 AutoWonder 控制台一致）</span>
+    </footer>
+  </main>
+
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-head">
+      <span class="drawer-eyebrow" id="drawerEyebrow">工单 #10286</span>
+      <button class="icon-btn" type="button" id="drawerClose" aria-label="关闭详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <h2 class="drawer-title" id="drawerTitle">制作小程序的主页面</h2>
+    <div class="drawer-tags" id="drawerTags"></div>
+    <dl class="drawer-meta">
+      <div><dt>负责人</dt><dd id="drawerOwner">产品经理</dd></div>
+      <div><dt>更新时间</dt><dd id="drawerTime">2 分钟前</dd></div>
+      <div><dt>当前阶段</dt><dd id="drawerStage">交互设计</dd></div>
+    </dl>
+    <div class="drawer-section">
+      <h3>交付链路</h3>
+      <ol class="steps" id="drawerSteps"></ol>
+    </div>
+    <div class="drawer-section">
+      <h3>描述</h3>
+      <p class="drawer-desc" id="drawerDesc">制作小程序主页面，完全遵循设计规范与功能定义。</p>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn ghost" type="button" id="drawerCancel">关闭</button>
+      <button class="btn primary" type="button" data-toast="原型演示：打开完整工单详情">打开完整工单</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="skel" id="skeleton" hidden aria-hidden="true">
+    <div class="skel-hero"></div>
+    <div class="skel-stats"><i></i><i></i><i></i><i></i></div>
+    <div class="skel-grid"><div class="skel-card tall"></div><div class="skel-card"></div></div>
+  </div>
+
+  <div class="error-state" id="errorState" hidden>
+    <div class="error-card card">
+      <div class="error-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 9 41 38H7L24 9Z"/><path d="M24 20v8"/><circle cx="24" cy="33" r="1" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h2>页面加载失败</h2>
+      <p>网络开小差了，请检查网络后重试。</p>
+      <button class="btn primary" type="button" id="retryBtn">重新加载</button>
+    </div>
+  </div>
+
+  <div class="demo-bar" role="group" aria-label="原型状态演示开关">
+    <span class="demo-label">原型演示</span>
+    <button class="demo-btn active" data-state="default" type="button">默认</button>
+    <button class="demo-btn" data-state="loading" type="button">加载</button>
+    <button class="demo-btn" data-state="empty" type="button">空状态</button>
+    <button class="demo-btn" data-state="error" type="button">异常</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -85,7 +85,7 @@ function buildRequest() {
 
 function canPreview() {
   return state.role === 'READ_WRITE'
-    && Boolean(state.repoId)
+    && (Boolean(state.repoId) || state.hiddenRepo)
     && Boolean(state.teamId)
     && Number.isInteger(state.budgetMinutes)
     && state.budgetMinutes >= 1
@@ -286,7 +286,7 @@ function renderDiff() {
 function renderStepGroup(title, steps, status) {
   if (steps.length === 0) return '';
   const included = steps.filter((step) => step.planStatus === 'RUN');
-  const minutes = steps.reduce((sum, step) => sum + step.minutes, 0);
+  const minutes = included.reduce((sum, step) => sum + step.minutes, 0);
   const rows = steps.map((step) => `
     <li class="aw-step ${step.planStatus === 'RUN' ? '' : 'is-skipped'}">
       <span class="aw-step-name">${escapeHtml(step.name)}</span>
@@ -406,6 +406,21 @@ const FEASIBLE = {
 };
 
 function applyScenario(name) {
+  if (name === 'reorder') {
+    if (state.capabilities.length === 0) {
+      toast('先在“可行草案”或“可选决胜”中选好能力，再演示换序。');
+      return;
+    }
+    const before = state.preview ? state.preview.draftHash : null;
+    state.capabilities = state.capabilities.slice().reverse();
+    runPreview();
+    const after = state.preview ? state.preview.draftHash : null;
+    toast(before && after && before === after
+      ? `能力换序后草案哈希不变：${after.slice(0, 12)}…`
+      : '已换序并重新预览。');
+    return;
+  }
+
   clearTimeout(previewTimer);
   setRulesVersion('workflow-plan-v1');
   state.rulesBumped = false;
@@ -471,20 +486,6 @@ function applyScenario(name) {
       state.hiddenRepo = true;
       runPreview();
       return;
-    case 'reorder': {
-      if (state.capabilities.length === 0) {
-        toast('先在“可行草案”或“可选决胜”中选好能力，再演示换序。');
-        return;
-      }
-      const before = state.preview ? state.preview.draftHash : null;
-      state.capabilities = state.capabilities.slice().reverse();
-      runPreview();
-      const after = state.preview ? state.preview.draftHash : null;
-      toast(before && after && before === after
-        ? `能力换序后草案哈希不变：${after.slice(0, 12)}…`
-        : '已换序并重新预览。');
-      return;
-    }
     case 'reset':
     default:
       state.workType = 'REQ';

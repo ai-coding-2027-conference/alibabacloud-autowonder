@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>回声公寓 404 · 悬疑解谜原型</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <section id="titleScreen" class="screen title-screen">
+    <div class="title-inner">
+      <p class="kicker">AutoWonder 交互原型 · 悬疑解谜 Demo</p>
+      <h1>回声公寓<span>404</span></h1>
+      <p class="subtitle">午夜 00:00 之前，找到妹妹，然后离开。</p>
+      <p class="story">
+        三个月前，妹妹林夏在回声公寓 404 室失踪。警方说，那间房已经空置了六年。<br>
+        今晚，你带着她的旧录音笔回到这里。楼道里的灯在你身后一盏盏熄灭。<br>
+        公寓里有些东西，正在等你犯错。
+      </p>
+      <div class="title-actions">
+        <button id="startBtn" class="btn primary">开始调查</button>
+        <button id="rulesBtn" class="btn ghost">玩法说明</button>
+      </div>
+      <ul class="rules" id="rules" hidden>
+        <li>点击场景中呼吸般闪烁的圆点进行调查。</li>
+        <li>左侧是场景与叙述记录，右侧收集【物品】和【线索】。</li>
+        <li>错误的选择会导致死亡，死亡后可以退回客厅重来。</li>
+        <li>倒计时归零，同样意味着死亡。</li>
+      </ul>
+      <p class="build-note">桌面 Web 原型 · 模拟数据 · 无需登录</p>
+    </div>
+  </section>
+
+  <main id="gameScreen" class="screen game-screen" hidden>
+    <header class="hud">
+      <div class="hud-title">回声公寓<span>404</span></div>
+      <div class="hud-stats">
+        <div class="stat" id="timerStat"><span class="label">距离午夜</span><strong id="timer">08:00</strong></div>
+        <div class="stat"><span class="label">死亡</span><strong id="deathCount">0</strong></div>
+        <div class="stat"><span class="label">线索</span><strong id="clueCount">0</strong></div>
+      </div>
+      <div class="hud-actions">
+        <button id="hintBtn" class="btn small ghost">提示</button>
+        <button id="restartBtn" class="btn small ghost">重开本局</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="stage">
+        <div class="scene" id="scene">
+          <div class="scene-art" id="sceneArt"></div>
+          <div class="hotspots" id="hotspots"></div>
+          <div class="scene-title" id="sceneTitle"></div>
+        </div>
+        <div class="narration" id="narration" aria-live="polite"></div>
+        <nav class="room-nav" id="roomNav"></nav>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>物品</h2>
+          <div class="inventory" id="inventory"><p class="empty">还没有找到任何东西。</p></div>
+        </section>
+        <section class="panel">
+          <h2>线索</h2>
+          <ul class="clues" id="clues"><li class="empty">线索会记录在这里。</li></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

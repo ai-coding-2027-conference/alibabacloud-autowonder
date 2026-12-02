@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280" />
+<title>鲜配订货 · 经销商订货平台（原型）</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">鲜</span>
+    <span class="brand-name">鲜配订货</span>
+    <span class="brand-tag">经销商订货平台 · 原型演示</span>
+  </div>
+  <nav class="main-nav">
+    <button class="nav-item is-active" data-nav="order">订货下单</button>
+    <button class="nav-item" data-nav="orders">我的订单</button>
+  </nav>
+  <div class="user-box">
+    <div class="user-store">杭州鲜配商贸 · 城西便利店</div>
+    <div class="user-name">张伟（经销商业务员）</div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- ============ 订货下单 ============ -->
+  <section id="view-order">
+    <div class="page-head">
+      <div>
+        <h1>订货下单</h1>
+        <p class="sub">当前时间 2026-12-02 10:24 · 每日 17:00 前提交，次日统一发货</p>
+      </div>
+      <div class="head-tip">起订金额 ¥1,000.00 · 满 ¥2,000.00 免运费</div>
+    </div>
+
+    <div class="card form-card">
+      <h2 class="card-title">收货信息 <span class="req-hint">* 为必填</span></h2>
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">收货人 <em>*</em></span>
+          <input id="f-receiver" placeholder="请输入收货人姓名" value="李娜" />
+          <span class="field-error" data-error-for="receiver"></span>
+        </label>
+        <label class="field">
+          <span class="label">联系电话 <em>*</em></span>
+          <input id="f-phone" placeholder="11 位手机号" value="13800138000" />
+          <span class="field-error" data-error-for="phone"></span>
+        </label>
+        <label class="field field-wide">
+          <span class="label">收货地址 <em>*</em></span>
+          <input id="f-address" placeholder="省 / 市 / 区 + 详细地址" value="浙江省杭州市西湖区文一西路 88 号 城西便利店" />
+          <span class="field-error" data-error-for="address"></span>
+        </label>
+        <label class="field">
+          <span class="label">期望到货日期</span>
+          <input id="f-date" type="date" value="2026-12-03" />
+          <span class="field-error" data-error-for="date"></span>
+        </label>
+        <label class="field field-wide">
+          <span class="label">订单备注</span>
+          <input id="f-note" placeholder="如：上午 9 点前送达 / 走侧门卸货" />
+        </label>
+      </div>
+    </div>
+
+    <div class="order-layout">
+      <div class="card catalog">
+        <div class="catalog-head">
+          <h2 class="card-title">商品目录 <span id="catalog-count" class="muted"></span></h2>
+          <input id="search" class="search" type="search" placeholder="搜索商品名称 / 编号" />
+        </div>
+        <div class="chips" id="category-chips"></div>
+        <div class="product-list-head">
+          <span class="col-goods">商品</span>
+          <span class="col-pack">规格 / 箱规</span>
+          <span class="col-price">单价（箱）</span>
+          <span class="col-stock">可订库存</span>
+          <span class="col-moq">起订量</span>
+          <span class="col-action">订货</span>
+        </div>
+        <div id="product-list" class="product-list"></div>
+        <div id="catalog-empty" class="empty" hidden>没有匹配的商品，换个关键词试试</div>
+      </div>
+
+      <aside class="card cart">
+        <div class="cart-head">
+          <h2 class="card-title">订货清单 <span id="cart-sku-count" class="muted">0 种</span></h2>
+          <button id="cart-clear" class="link-btn" type="button">清空</button>
+        </div>
+        <div id="cart-lines" class="cart-lines"></div>
+        <div id="cart-empty" class="cart-empty">
+          <div class="cart-empty-icon">🛒</div>
+          <p>还没有选商品</p>
+          <p class="muted">在左侧选择商品并加入订货清单</p>
+        </div>
+
+        <div class="cart-summary">
+          <div class="sum-row"><span>商品件数</span><span id="sum-sku">0 种</span></div>
+          <div class="sum-row"><span>总箱数</span><span id="sum-cases">0 箱</span></div>
+          <div class="sum-row"><span>商品金额</span><span id="sum-amount">¥0.00</span></div>
+          <div class="sum-row"><span>运费</span><span id="sum-freight">¥0.00</span></div>
+          <div class="sum-row total"><span>应付总额</span><span id="sum-payable">¥0.00</span></div>
+          <div id="min-hint" class="min-hint" hidden></div>
+          <ul id="cart-errors" class="cart-errors" hidden></ul>
+          <button id="submit-btn" class="primary-btn" type="button" disabled>提交订货单</button>
+          <label class="demo-switch">
+            <input type="checkbox" id="simulate-failure" /> 演示：模拟提交失败
+          </label>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 我的订单 ============ -->
+  <section id="view-orders" hidden>
+    <div class="page-head">
+      <div>
+        <h1>我的订单</h1>
+        <p class="sub">查看本门店近期订货记录与配送状态</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="orders-toolbar">
+        <div class="chips" id="status-chips"></div>
+        <input id="order-search" class="search" type="search" placeholder="搜索订单号" />
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>订单号</th><th>下单时间</th><th>商品</th><th>总箱数</th>
+            <th>应付金额</th><th>状态</th><th class="ta-right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="order-rows"></tbody>
+      </table>
+      <div id="orders-empty" class="empty" hidden>暂无符合条件的订单</div>
+    </div>
+  </section>
+</main>
+
+<!-- 订单详情抽屉 -->
+<div id="drawer-mask" class="drawer-mask" hidden></div>
+<aside id="drawer" class="drawer" hidden>
+  <div class="drawer-head">
+    <h2 id="drawer-title">订单详情</h2>
+    <button id="drawer-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+
+<!-- 提交成功 -->
+<div id="success-mask" class="modal-mask" hidden>
+  <div class="modal">
+    <div class="success-icon">✓</div>
+    <h2>订货单提交成功</h2>
+    <p class="muted">品牌商将在 2 小时内确认，确认后安排配送</p>
+    <dl class="success-info">
+      <div><dt>订单号</dt><dd id="success-no">—</dd></div>
+      <div><dt>应付总额</dt><dd id="success-amount">—</dd></div>
+      <div><dt>预计送达</dt><dd id="success-eta">—</dd></div>
+    </dl>
+    <div class="modal-actions">
+      <button id="success-orders" class="ghost-btn" type="button">查看订单</button>
+      <button id="success-again" class="primary-btn" type="button">继续订货</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./mock.js"></script>
+<script src="./logic.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>交付项目质控 · 交互原型</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="aw-shell">
+    <aside class="aw-rail">
+      <div class="aw-rail-ws" title="AutoWonder 自迭代">AW</div>
+      <nav class="aw-rail-nav" aria-label="主导航">
+        <div class="aw-rail-group">
+          <div class="aw-rail-group-title">交付</div>
+          <a class="aw-rail-row" href="#/workbench" data-nav="workbench"><span class="aw-ico">▦</span><span class="aw-rail-label">工作台</span></a>
+          <a class="aw-rail-row" href="#/workitems" data-nav="workitems"><span class="aw-ico">▤</span><span class="aw-rail-label">工单</span></a>
+          <a class="aw-rail-row" href="#/quality" data-nav="quality"><span class="aw-ico">✓</span><span class="aw-rail-label">质控检查</span><span class="aw-nav-dot" title="原型入口"></span></a>
+          <a class="aw-rail-row" href="#/quality/config" data-nav="config"><span class="aw-ico">⚙</span><span class="aw-rail-label">检查项配置</span></a>
+        </div>
+        <div class="aw-rail-group">
+          <div class="aw-rail-group-title">洞察</div>
+          <a class="aw-rail-row" href="#/insights" data-nav="insights"><span class="aw-ico">◔</span><span class="aw-rail-label">洞察</span></a>
+        </div>
+      </nav>
+      <div class="aw-rail-foot">
+        <span class="aw-rail-row aw-muted"><span class="aw-ico">⚙</span><span class="aw-rail-label">设置</span></span>
+        <span class="aw-rail-row aw-muted"><span class="aw-ico">◎</span><span class="aw-rail-label">关于</span></span>
+      </div>
+    </aside>
+
+    <div class="aw-main">
+      <header class="aw-topbar">
+        <div class="aw-topbar-title">
+          <span class="aw-brand-mark">AW</span>
+          <span>AutoWonder 自迭代</span>
+          <span class="aw-sep">/</span>
+          <span id="crumb">交付 · 质控检查</span>
+        </div>
+        <div class="aw-topbar-right">
+          <span class="aw-demo-tag">交互原型 · 模拟数据</span>
+        </div>
+      </header>
+      <main class="aw-content" id="app" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="aw-toast-root" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

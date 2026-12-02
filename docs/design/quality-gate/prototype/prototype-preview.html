@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>交付项目质控 · 交互原型</title>
+  <style>
+/* Crystal Edge tokens（取自 frontend/src/shared/theme/crystal.css），原型仅用 token。 */
+:root{
+  --aw-bg:#171e23;--aw-panel:#1b2329;--aw-sidebar:#222a31;--aw-raised:#263039;--aw-field:#1a232a;
+  --aw-border:#34404a;--aw-text:#f1f3f5;--aw-muted:#b9c4ce;--aw-text-2:#b9c4ce;--aw-text-3:#8d99a6;--aw-text-disabled:#5d6a76;
+  --aw-accent:#0064c8;--aw-accent-rgb:0,100,200;--aw-accent-text:#339dff;--aw-primary:#339dff;--aw-primary-hover:#5cadff;
+  --aw-primary-ink:#0d1620;--aw-primary-weak:rgba(51,157,255,.14);--aw-primary-faint:rgba(51,157,255,.08);
+  --aw-gray-bg:#263039;--aw-canvas:#171e23;--aw-header-bg:#263039;
+  --aw-error:#ff938f;--aw-error-deep:#ffb0ad;--aw-error-bg:rgba(255,147,143,.14);
+  --aw-warning:#f5cc58;--aw-warning-deep:#ffdd6e;--aw-warning-bg:rgba(245,204,88,.14);
+  --aw-success:#49d8a2;--aw-success-deep:#7fe0bc;--aw-success-bg:rgba(73,216,162,.14);
+  --aw-ai:#9d8cff;--aw-ai-bg:rgba(157,140,255,.16);--aw-link:#339dff;
+  --aw-font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --aw-shadow-menu:0 4px 8px rgba(0,0,0,.16);--aw-shadow-modal:0 8px 24px rgba(0,0,0,.16);--aw-shadow-card:0 1px 2px rgba(0,0,0,.04);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--aw-bg);color:var(--aw-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:var(--aw-link);text-decoration:none}
+a:hover{color:var(--aw-primary-hover)}
+button{font-family:inherit}
+.aw-muted{color:var(--aw-text-3)}
+
+/* shell */
+.aw-shell{display:flex;height:100vh;min-width:0;overflow:hidden}
+.aw-rail{width:196px;flex-shrink:0;background:var(--aw-sidebar);border-right:1px solid var(--aw-border);display:flex;flex-direction:column;padding:12px 8px}
+.aw-rail-ws{width:36px;height:36px;border-radius:8px;background:var(--aw-primary-weak);color:var(--aw-primary);font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 0 14px 6px;letter-spacing:.5px}
+.aw-rail-nav{flex:1}
+.aw-rail-group{margin-bottom:18px}
+.aw-rail-group-title{font-size:11px;color:var(--aw-text-3);padding:0 10px;margin-bottom:4px;letter-spacing:.5px}
+.aw-rail-row{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;color:var(--aw-text-2);font-size:13px;line-height:20px;position:relative}
+.aw-rail-row:hover{background:var(--aw-raised);color:var(--aw-text)}
+.aw-rail-row.active{background:var(--aw-primary-weak);color:var(--aw-text);font-weight:600}
+.aw-rail-row.active .aw-ico{color:var(--aw-primary)}
+.aw-ico{width:16px;display:inline-flex;justify-content:center;color:var(--aw-text-3);font-size:13px}
+.aw-rail-label{white-space:nowrap}
+.aw-nav-dot{width:6px;height:6px;border-radius:50%;background:var(--aw-primary);margin-left:auto}
+.aw-rail-foot{border-top:1px solid var(--aw-border);padding-top:8px}
+.aw-rail-foot .aw-rail-row{cursor:default}
+
+.aw-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.aw-topbar{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--aw-header-bg);border-bottom:1px solid var(--aw-border)}
+.aw-topbar-title{display:flex;align-items:center;gap:8px;color:var(--aw-text-2);font-size:13px}
+.aw-brand-mark{width:22px;height:22px;border-radius:6px;background:var(--aw-primary);color:var(--aw-primary-ink);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.aw-sep{color:var(--aw-text-disabled)}
+#crumb{color:var(--aw-text)}
+.aw-demo-tag{font-size:11px;line-height:18px;padding:0 8px;border-radius:4px;border:1px solid var(--aw-border);color:var(--aw-text-3)}
+.aw-content{flex:1;min-height:0;overflow-y:auto;padding:16px;background:var(--aw-canvas)}
+
+/* page primitives */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.page-title{font-size:18px;line-height:26px;font-weight:600;margin:0}
+.page-desc{color:var(--aw-text-3);margin-top:4px;font-size:12px;line-height:18px;max-width:720px}
+.page-actions{display:flex;gap:8px;flex-shrink:0}
+.card{background:var(--aw-panel);border:1px solid var(--aw-border);border-radius:8px;box-shadow:var(--aw-shadow-card)}
+.card-pad{padding:14px 16px}
+.card-title{font-size:13px;font-weight:600;margin:0 0 10px}
+.stack-12>*+*{margin-top:12px}
+.stack-8>*+*{margin-top:8px}
+.row{display:flex;align-items:center;gap:8px}
+.row-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spacer{flex:1}
+.hint{color:var(--aw-text-3);font-size:12px;line-height:18px}
+.mono{font-family:var(--aw-font-mono);font-size:12px;font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--aw-border);background:var(--aw-raised);color:var(--aw-text);font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--aw-muted)}
+.btn:focus-visible{outline:2px solid var(--aw-accent-text);outline-offset:2px}
+.btn-primary{background:var(--aw-primary);border-color:var(--aw-primary);color:var(--aw-primary-ink);font-weight:600}
+.btn-primary:hover{background:var(--aw-primary-hover);border-color:var(--aw-primary-hover);color:var(--aw-primary-ink)}
+.btn-link{background:transparent;border-color:transparent;color:var(--aw-link);height:auto;padding:0}
+.btn-link:hover{color:var(--aw-primary-hover)}
+.btn-sm{height:26px;padding:0 9px;font-size:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:18px;padding:0 8px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
+.tag-pass{color:var(--aw-success-deep);background:var(--aw-success-bg);border-color:rgba(73,216,162,.3)}
+.tag-block{color:var(--aw-error-deep);background:var(--aw-error-bg);border-color:rgba(255,147,143,.3)}
+.tag-verify{color:var(--aw-warning-deep);background:var(--aw-warning-bg);border-color:rgba(245,204,88,.3)}
+.tag-skip{color:var(--aw-text-3);background:var(--aw-raised);border-color:var(--aw-border)}
+.tag-src{color:var(--aw-accent-text);background:var(--aw-primary-faint);border-color:rgba(51,157,255,.25)}
+.tag-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* summary */
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat{padding:12px 14px;border-radius:8px;background:var(--aw-panel);border:1px solid var(--aw-border)}
+.stat-label{font-size:12px;color:var(--aw-text-3)}
+.stat-value{font-size:24px;line-height:32px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat-value.pass{color:var(--aw-success-deep)}
+.stat-value.block{color:var(--aw-error-deep)}
+.stat-value.verify{color:var(--aw-warning-deep)}
+
+/* toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.segmented{display:inline-flex;background:var(--aw-gray-bg);border-radius:6px;padding:2px}
+.segmented button{height:26px;padding:0 12px;border:0;background:transparent;color:var(--aw-text-2);font-size:12px;border-radius:4px;cursor:pointer}
+.segmented button.active{background:var(--aw-panel);color:var(--aw-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.input,.select{height:30px;border-radius:6px;border:1px solid var(--aw-border);background:var(--aw-field);color:var(--aw-text);padding:0 10px;font-size:12px;outline:none}
+.input{width:220px}
+.input:focus,.select:focus{border-color:var(--aw-primary)}
+.select{min-width:120px}
+
+/* table */
+.table-wrap{overflow:auto}
+table.aw-table{width:100%;border-collapse:collapse;font-size:12px}
+.aw-table th{text-align:left;font-weight:500;color:var(--aw-text-3);background:var(--aw-gray-bg);padding:8px 12px;border-bottom:1px solid var(--aw-border);white-space:nowrap}
+.aw-table td{padding:9px 12px;border-bottom:1px solid var(--aw-border);vertical-align:middle}
+.aw-table tbody tr:last-child td{border-bottom:0}
+.aw-table tbody tr:hover td{background:var(--aw-gray-bg)}
+.aw-table .t-title{color:var(--aw-text);font-weight:500}
+.aw-table .t-sub{color:var(--aw-text-3);font-size:11px;margin-top:1px}
+.aw-table .t-strong{color:var(--aw-text);font-variant-numeric:tabular-nums}
+.aw-empty{padding:36px 16px;text-align:center;color:var(--aw-text-3)}
+.aw-empty-title{color:var(--aw-text-2);font-size:13px;font-weight:500;margin-bottom:4px}
+
+/* banner */
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;border:1px solid var(--aw-border);background:var(--aw-raised)}
+.banner-icon{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:-1px}
+.banner-pass{background:var(--aw-success-bg);border-color:rgba(73,216,162,.35)}
+.banner-pass .banner-icon{background:var(--aw-success-bg);color:var(--aw-success)}
+.banner-block{background:var(--aw-error-bg);border-color:rgba(255,147,143,.35)}
+.banner-block .banner-icon{background:var(--aw-error-bg);color:var(--aw-error)}
+.banner-verify{background:var(--aw-warning-bg);border-color:rgba(245,204,88,.35)}
+.banner-verify .banner-icon{background:var(--aw-warning-bg);color:var(--aw-warning)}
+.banner-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.banner-desc{font-size:12px;line-height:18px;color:var(--aw-text-2)}
+
+/* check item list */
+.checklist{border:1px solid var(--aw-border);border-radius:8px;overflow:hidden}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-bottom:1px solid var(--aw-border);background:var(--aw-panel)}
+.check-row:last-child{border-bottom:0}
+.check-rail{width:3px;align-self:stretch;border-radius:2px;flex-shrink:0;background:var(--aw-border)}
+.check-rail.pass{background:var(--aw-success)}
+.check-rail.block{background:var(--aw-error)}
+.check-rail.verify{background:var(--aw-warning)}
+.check-rail.skip{background:var(--aw-text-disabled)}
+.check-main{flex:1;min-width:0}
+.check-name{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--aw-text)}
+.check-req{font-size:11px;line-height:16px;padding:0 5px;border-radius:3px;color:var(--aw-error-deep);background:var(--aw-error-bg)}
+.check-opt{font-size:11px;line-height:16px;padding:0 5px;border-radius:3px;color:var(--aw-text-3);background:var(--aw-raised)}
+.check-meta{color:var(--aw-text-3);font-size:12px;line-height:18px;margin-top:3px}
+.check-reason{margin-top:4px;font-size:12px;line-height:18px;color:var(--aw-text-2)}
+.check-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+/* config */
+.config-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.template-list{display:flex;flex-direction:column;gap:6px}
+.template-item{padding:9px 11px;border-radius:7px;border:1px solid var(--aw-border);background:var(--aw-panel);cursor:pointer}
+.template-item:hover{border-color:var(--aw-muted)}
+.template-item.active{background:var(--aw-primary-weak);border-color:rgba(51,157,255,.45)}
+.template-item .t-name{font-weight:500;color:var(--aw-text);display:flex;align-items:center;gap:6px}
+.template-item .t-desc{color:var(--aw-text-3);font-size:11px;line-height:16px;margin-top:2px}
+.config-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--aw-border)}
+.config-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--aw-border)}
+.config-item:last-child{border-bottom:0}
+.drag{color:var(--aw-text-disabled);cursor:grab;letter-spacing:-2px;font-size:14px}
+.config-item-main{flex:1;min-width:0}
+.config-item-name{font-weight:500;color:var(--aw-text);display:flex;align-items:center;gap:8px}
+.config-item-rule{color:var(--aw-text-3);font-size:12px;line-height:18px;margin-top:2px}
+.switch{width:34px;height:19px;border-radius:10px;border:1px solid var(--aw-border);background:var(--aw-gray-bg);position:relative;cursor:pointer;flex-shrink:0;padding:0;transition:background .15s,border-color .15s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--aw-muted);transition:left .15s,background .15s}
+.switch.on{background:var(--aw-primary);border-color:var(--aw-primary)}
+.switch.on::after{left:17px;background:var(--aw-primary-ink)}
+.switch-label{display:flex;flex-direction:column;align-items:center;gap:2px;width:44px;flex-shrink:0;font-size:11px;color:var(--aw-text-3)}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+.notice{display:flex;gap:8px;padding:8px 12px;border-radius:6px;font-size:12px;line-height:18px;background:var(--aw-primary-faint);border:1px solid rgba(51,157,255,.25);color:var(--aw-text-2)}
+.notice.warn{background:var(--aw-warning-bg);border-color:rgba(245,204,88,.3)}
+
+/* detail */
+.detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.detail-title{font-size:17px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.detail-sub{color:var(--aw-text-3);font-size:12px;margin-top:4px}
+.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.meta-item{background:var(--aw-panel);border:1px solid var(--aw-border);border-radius:8px;padding:10px 12px}
+.meta-label{color:var(--aw-text-3);font-size:11px;line-height:16px}
+.meta-value{color:var(--aw-text);font-size:12px;line-height:18px;margin-top:2px;word-break:break-all}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 14px 18px;border-left:1px solid var(--aw-border);margin-left:5px}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-4px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--aw-text-3);border:2px solid var(--aw-panel)}
+.timeline li.pass::before{background:var(--aw-success)}
+.timeline li.block::before{background:var(--aw-error)}
+.timeline li.verify::before{background:var(--aw-warning)}
+.timeline .tl-title{font-size:12px;color:var(--aw-text);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.timeline .tl-time{color:var(--aw-text-3);font-size:11px;margin-top:2px}
+
+/* modal & drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;z-index:40}
+.modal{width:720px;max-width:calc(100vw - 48px);max-height:calc(100vh - 64px);margin-top:7vh;background:var(--aw-panel);border:1px solid var(--aw-border);border-radius:10px;box-shadow:var(--aw-shadow-modal);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--aw-border)}
+.modal-title{font-size:15px;font-weight:600;margin:0}
+.modal-sub{color:var(--aw-text-3);font-size:12px;margin-top:2px}
+.modal-body{padding:16px;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--aw-border);background:var(--aw-raised);border-radius:0 0 10px 10px}
+.icon-btn{width:26px;height:26px;border-radius:6px;border:0;background:transparent;color:var(--aw-text-3);cursor:pointer;font-size:15px;line-height:1}
+.icon-btn:hover{background:var(--aw-gray-bg);color:var(--aw-text)}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-label{font-size:12px;color:var(--aw-text-2);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.field-label .req{color:var(--aw-error)}
+.field .input,.field .select{width:100%}
+.field-error{color:var(--aw-error);font-size:11px;margin-top:4px}
+
+/* toast */
+.aw-toast-root{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--aw-raised);border:1px solid var(--aw-border);color:var(--aw-text);border-radius:8px;padding:8px 14px;font-size:12px;box-shadow:var(--aw-shadow-menu);max-width:520px;animation:toastIn .18s ease}
+.toast.success{border-color:rgba(73,216,162,.4)}
+.toast.warn{border-color:rgba(245,204,88,.4)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--aw-primary);border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-block{padding:40px 16px;text-align:center;color:var(--aw-text-2);display:flex;flex-direction:column;align-items:center;gap:10px}
+.skeleton{height:12px;border-radius:6px;background:var(--aw-gray-bg);margin-bottom:8px}
+
+.placeholder{padding:60px 20px;text-align:center;color:var(--aw-text-3)}
+.placeholder h2{color:var(--aw-text-2);font-size:15px;margin:0 0 6px}
+.split-2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--aw-text-3)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+@media (max-width:1200px){.split-2{grid-template-columns:minmax(0,1fr)}.meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+  <div class="aw-shell">
+    <aside class="aw-rail">
+      <div class="aw-rail-ws" title="AutoWonder 自迭代">AW</div>
+      <nav class="aw-rail-nav" aria-label="主导航">
+        <div class="aw-rail-group">
+          <div class="aw-rail-group-title">交付</div>
+          <a class="aw-rail-row" href="#/workbench" data-nav="workbench"><span class="aw-ico">▦</span><span class="aw-rail-label">工作台</span></a>
+          <a class="aw-rail-row" href="#/workitems" data-nav="workitems"><span class="aw-ico">▤</span><span class="aw-rail-label">工单</span></a>
+          <a class="aw-rail-row" href="#/quality" data-nav="quality"><span class="aw-ico">✓</span><span class="aw-rail-label">质控检查</span><span class="aw-nav-dot" title="原型入口"></span></a>
+          <a class="aw-rail-row" href="#/quality/config" data-nav="config"><span class="aw-ico">⚙</span><span class="aw-rail-label">检查项配置</span></a>
+        </div>
+        <div class="aw-rail-group">
+          <div class="aw-rail-group-title">洞察</div>
+          <a class="aw-rail-row" href="#/insights" data-nav="insights"><span class="aw-ico">◔</span><span class="aw-rail-label">洞察</span></a>
+        </div>
+      </nav>
+      <div class="aw-rail-foot">
+        <span class="aw-rail-row aw-muted"><span class="aw-ico">⚙</span><span class="aw-rail-label">设置</span></span>
+        <span class="aw-rail-row aw-muted"><span class="aw-ico">◎</span><span class="aw-rail-label">关于</span></span>
+      </div>
+    </aside>
+
+    <div class="aw-main">
+      <header class="aw-topbar">
+        <div class="aw-topbar-title">
+          <span class="aw-brand-mark">AW</span>
+          <span>AutoWonder 自迭代</span>
+          <span class="aw-sep">/</span>
+          <span id="crumb">交付 · 质控检查</span>
+        </div>
+        <div class="aw-topbar-right">
+          <span class="aw-demo-tag">交互原型 · 模拟数据</span>
+        </div>
+      </header>
+      <main class="aw-content" id="app" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="aw-toast-root" aria-live="polite"></div>
+
+  <script>
+/* 交付项目质控 · 可运行交互原型（纯前端 + 模拟数据，无外部依赖） */
+(function () {
+  'use strict';
+
+  // ---------- mock data ----------
+  const BASE_STANDARD = [
+    { id: 'CR', name: '代码评审结论', source: '代码评审', rule: '评审通过且无未解决意见', required: true, enabled: true },
+    { id: 'UT', name: '单元测试覆盖率', source: '单元测试', rule: '增量行覆盖率 ≥ 80%', required: true, enabled: true },
+    { id: 'SEC', name: '安全检查', source: '安全检查', rule: '无高危、严重漏洞', required: true, enabled: true },
+    { id: 'CI', name: 'CI 流水线', source: 'CI 流水线', rule: '目标提交最近一次构建成功', required: true, enabled: true },
+    { id: 'E2E', name: 'E2E 验收', source: 'E2E 记录', rule: '关键场景通过率 100%', required: false, enabled: true },
+    { id: 'DOC', name: '变更说明', source: '工单文档', rule: '变更说明已填写', required: false, enabled: true },
+  ];
+  const BASE_SECURITY = BASE_STANDARD.concat([
+    { id: 'DEP', name: '依赖漏洞扫描', source: '安全检查', rule: '无高危依赖漏洞', required: true, enabled: true },
+    { id: 'SIGN', name: '制品签名校验', source: 'CI 流水线', rule: '目标制品签名有效', required: true, enabled: true },
+  ]);
+
+  const clone = (items) => items.map((i) => Object.assign({}, i));
+
+  const TEMPLATES = [
+    { key: 'std', name: '标准交付模板', scope: 'template', desc: '适用于大多数功能开发与缺陷修复', items: clone(BASE_STANDARD) },
+    { key: 'sec', name: '安全敏感模板', scope: 'template', desc: '安全整改等高要求交付', items: clone(BASE_SECURITY) },
+    { key: 'type-feature', name: '功能开发', scope: 'type', desc: '按工单类型映射标准检查项', items: clone(BASE_STANDARD) },
+    { key: 'type-fix', name: '缺陷修复', scope: 'type', desc: '按工单类型映射标准检查项', items: clone(BASE_STANDARD) },
+    { key: 'type-security', name: '安全整改', scope: 'type', desc: '按工单类型映射安全敏感检查项', items: clone(BASE_SECURITY) },
+  ];
+
+  const WORKITEMS = [
+    { id: 'WI-10231', name: '订单服务重构', type: '功能开发', template: 'std', owner: '冬萌' },
+    { id: 'WI-10245', name: '权限中心 v2', type: '功能开发', template: 'std', owner: '恒兮' },
+    { id: 'WI-10250', name: '支付回调修复', type: '缺陷修复', template: 'std', owner: '恭孜' },
+    { id: 'WI-10255', name: '开放平台密钥轮换', type: '安全整改', template: 'sec', owner: '过载123' },
+    { id: 'WI-10260', name: '质控中心看板', type: '功能开发', template: 'std', owner: 'letaotao' },
+    { id: 'WI-10266', name: '审计日志导出', type: '功能开发', template: 'std', owner: 'yaofang' },
+  ];
+
+  // 每个工单的“已有证据”快照；state: pass / fail / missing / expired / unreadable
+  const EVIDENCE = {
+    'WI-10231': {
+      CR: { state: 'pass', ref: '评审 #4821', at: '2026-12-01 16:20' },
+      UT: { state: 'pass', ref: '覆盖率 86.4%', at: '2026-12-01 17:05' },
+      SEC: { state: 'missing' },
+      CI: { state: 'pass', ref: '构建 #9124', at: '2026-12-01 17:40' },
+      E2E: { state: 'expired', at: '2026-11-18 09:20', ttl: '证据有效期 7 天' },
+      DOC: { state: 'pass', ref: '工单文档 · 变更说明', at: '2026-12-01 15:02' },
+    },
+    'WI-10245': {
+      CR: { state: 'pass', ref: '评审 #4796', at: '2026-11-30 14:10' },
+      UT: { state: 'pass', ref: '覆盖率 92.1%', at: '2026-11-30 15:22' },
+      SEC: { state: 'pass', ref: '扫描 #2281', at: '2026-11-30 15:40' },
+      CI: { state: 'pass', ref: '构建 #9088', at: '2026-11-30 16:02' },
+      E2E: { state: 'pass', ref: '场景 12/12 通过', at: '2026-11-30 16:30' },
+      DOC: { state: 'pass', ref: '工单文档 · 变更说明', at: '2026-11-30 13:00' },
+    },
+    'WI-10250': {
+      CR: { state: 'pass', ref: '评审 #4833', at: '2026-12-02 09:12' },
+      UT: { state: 'pass', ref: '覆盖率 81.5%', at: '2026-12-02 09:30' },
+      SEC: { state: 'pass', ref: '扫描 #2290', at: '2026-12-02 09:36' },
+      CI: { state: 'unreadable', reason: '读取失败：无访问权限' },
+      E2E: { state: 'missing' },
+      DOC: { state: 'pass', ref: '工单文档 · 变更说明', at: '2026-12-02 08:50' },
+    },
+    'WI-10255': {
+      CR: { state: 'pass', ref: '评审 #4840', at: '2026-12-02 10:05' },
+      UT: { state: 'fail', ref: '覆盖率 72.0%', reason: '增量行覆盖率 72.0%，低于阈值 80%' },
+      SEC: { state: 'pass', ref: '扫描 #2295', at: '2026-12-02 10:20' },
+      CI: { state: 'pass', ref: '构建 #9140', at: '2026-12-02 10:31' },
+      E2E: { state: 'missing' },
+      DOC: { state: 'pass', ref: '工单文档 · 变更说明', at: '2026-12-02 09:40' },
+      DEP: { state: 'pass', ref: '依赖扫描 #7710', at: '2026-12-02 10:26' },
+      SIGN: { state: 'pass', ref: '签名 #9140', at: '2026-12-02 10:33' },
+    },
+    'WI-10260': {
+      CR: { state: 'pass', ref: '评审 #4852', at: '2026-12-02 11:00' },
+      UT: { state: 'pass', ref: '覆盖率 88.9%', at: '2026-12-02 11:15' },
+      SEC: { state: 'pass', ref: '扫描 #2299', at: '2026-12-02 11:22' },
+      CI: { state: 'pass', ref: '构建 #9151', at: '2026-12-02 11:35' },
+      E2E: { state: 'pass', ref: '场景 8/8 通过', at: '2026-12-02 11:50' },
+      DOC: { state: 'pass', ref: '工单文档 · 变更说明', at: '2026-12-02 10:40' },
+    },
+    'WI-10266': {
+      CR: { state: 'pass', ref: '评审 #4860', at: '2026-12-02 12:10' },
+      UT: { state: 'pass', ref: '覆盖率 84.0%', at: '2026-12-02 12:25' },
+      SEC: { state: 'unreadable', reason: '读取失败：扫描服务返回 503' },
+      CI: { state: 'pass', ref: '构建 #9163', at: '2026-12-02 12:40' },
+      E2E: { state: 'missing' },
+      DOC: { state: 'missing' },
+    },
+  };
+
+  const CONCLUSION = {
+    pass: { label: '通过', cls: 'pass', icon: '✓' },
+    block: { label: '阻塞', cls: 'block', icon: '!' },
+    verify: { label: '无法验证', cls: 'verify', icon: '?' },
+  };
+  const ITEM_STATUS = {
+    pass: { label: '通过', cls: 'pass' },
+    block: { label: '阻塞', cls: 'block' },
+    verify: { label: '无法验证', cls: 'verify' },
+    skip: { label: '未检', cls: 'skip' },
+  };
+
+  const state = {
+    runs: [],
+    seq: 48,
+    filter: 'all',
+    q: '',
+    nodeFilter: 'all',
+    scope: 'template',
+    activeTemplate: 'std',
+    pendingExec: null,
+    modal: null,
+  };
+
+  const templateByKey = (key) => TEMPLATES.find((t) => t.key === key);
+  const workitemById = (id) => WORKITEMS.find((w) => w.id === id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function fingerprint(workitemId) {
+    const ev = EVIDENCE[workitemId] || {};
+    return Object.keys(ev).sort().map((k) => k + ':' + ev[k].state).join('|');
+  }
+
+  function evaluate(workitem, templateKey) {
+    const tpl = templateByKey(templateKey);
+    const ev = EVIDENCE[workitem.id] || {};
+    const items = [];
+    tpl.items.filter((i) => i.enabled).forEach((item) => {
+      const e = ev[item.id] || { state: 'missing' };
+      let status = 'skip';
+      let reason = '';
+      let ref = '';
+      if (e.state === 'pass') {
+        status = 'pass';
+        ref = e.ref || '';
+      } else if (e.state === 'fail') {
+        status = item.required ? 'block' : 'verify';
+        reason = e.reason || '检查未通过';
+        ref = e.ref || '';
+      } else if (e.state === 'expired') {
+        status = 'verify';
+        reason = '证据已过期：生成于 ' + e.at + '，' + (e.ttl || '证据已超过有效期');
+        ref = e.ref || '';
+      } else if (e.state === 'unreadable') {
+        status = 'verify';
+        reason = '证据不可读：' + (e.reason || '读取失败');
+        ref = e.ref || '';
+      } else if (e.state === 'missing') {
+        if (item.required) {
+          status = 'block';
+          reason = '未找到证据：' + item.source + ' 未提供该提交的检查结果';
+        } else {
+          status = 'skip';
+          reason = '非必检项，未提供证据';
+        }
+      }
+      items.push({ id: item.id, name: item.name, source: item.source, rule: item.rule, required: item.required, status, reason, ref, evidenceAt: e.at || '' });
+    });
+    const requiredItems = items.filter((i) => i.required);
+    let conclusion = 'pass';
+    if (requiredItems.some((i) => i.status === 'block')) conclusion = 'block';
+    else if (requiredItems.some((i) => i.status === 'verify')) conclusion = 'verify';
+    return { items, conclusion };
+  }
+
+  function ymd(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+  function stamp(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function nextId() {
+    state.seq += 1;
+    return 'QC-' + ymd(new Date()) + '-' + String(state.seq).padStart(4, '0');
+  }
+
+  function makeRun(workitem, node, templateKey, executedAt, executedBy, id) {
+    const r = evaluate(workitem, templateKey);
+    return {
+      id: id || nextId(),
+      workitemId: workitem.id,
+      workitemName: workitem.name,
+      workitemType: workitem.type,
+      node,
+      templateKey,
+      templateName: templateByKey(templateKey).name,
+      conclusion: r.conclusion,
+      items: r.items,
+      executedAt,
+      executedBy,
+      trigger: '手动执行',
+      snapshot: fingerprint(workitem.id),
+    };
+  }
+
+  // 已有记录
+  state.runs = [
+    makeRun(workitemById('WI-10260'), '进入验收', 'std', '2026-12-02 12:05', 'letaotao', 'QC-20261202-0047'),
+    makeRun(workitemById('WI-10255'), '发布前', 'sec', '2026-12-02 10:45', '过载123', 'QC-20261202-0046'),
+    makeRun(workitemById('WI-10250'), '进入验收', 'std', '2026-12-02 09:42', '恭孜', 'QC-20261202-0045'),
+    makeRun(workitemById('WI-10231'), '发布前', 'std', '2026-12-01 18:20', '冬萌', 'QC-20261201-0044'),
+    makeRun(workitemById('WI-10245'), '进入验收', 'std', '2026-12-01 17:10', '恒兮', 'QC-20261201-0042'),
+  ];
+
+  // ---------- framework helpers ----------
+  const app = document.getElementById('app');
+  const modalRoot = document.getElementById('modal-root');
+  const toastRoot = document.getElementById('toast-root');
+
+  function toast(msg, kind) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+    toastRoot.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function route() {
+    if (modalRoot.innerHTML) closeModal();
+    const hash = location.hash.replace(/^#/, '') || '/quality';
+    document.querySelectorAll('.aw-rail-row[data-nav]').forEach((a) => {
+      const nav = a.getAttribute('data-nav');
+      const active = (nav === 'quality' && (hash === '/quality' || hash.startsWith('/quality/run')))
+        || (nav === 'config' && hash === '/quality/config');
+      a.classList.toggle('active', active);
+    });
+    if (hash === '/quality') { renderList(); setCrumb('交付 · 质控检查'); }
+    else if (hash === '/quality/config') { renderConfig(); setCrumb('交付 · 检查项配置'); }
+    else if (hash.startsWith('/quality/run/')) { renderDetail(hash.split('/').pop()); setCrumb('交付 · 质控记录'); }
+    else { renderPlaceholder(); setCrumb('交付 · ' + hash.replace(/^\//, '')); }
+  }
+  function setCrumb(text) { document.getElementById('crumb').textContent = text; }
+
+  function conclusionTag(c) {
+    const m = CONCLUSION[c];
+    return '<span class="tag tag-' + m.cls + '"><i class="tag-dot"></i>' + m.label + '</span>';
+  }
+  function itemTag(s) {
+    const m = ITEM_STATUS[s];
+    return '<span class="tag tag-' + m.cls + '">' + m.label + '</span>';
+  }
+
+  // ---------- list page ----------
+  function renderList() {
+    app.innerHTML =
+      '<div class="page-head">' +
+        '<div>' +
+          '<h1 class="page-title">质控检查</h1>' +
+          '<div class="page-desc">在进入验收、发布前等关键节点汇总已有证据，输出可追溯的质控结论。质控只做汇总与校验，不改变任务状态，人工保留最终决策权。</div>' +
+        '</div>' +
+        '<div class="page-actions"><button class="btn btn-primary" data-action="open-exec">＋ 执行质控检查</button></div>' +
+      '</div>' +
+      '<div class="summary" id="summary"></div>' +
+      '<div class="toolbar">' +
+        '<div class="segmented" id="filter-seg">' +
+          '<button data-filter="all">全部</button>' +
+          '<button data-filter="pass">通过</button>' +
+          '<button data-filter="block">阻塞</button>' +
+          '<button data-filter="verify">无法验证</button>' +
+        '</div>' +
+        '<input class="input" id="run-search" placeholder="搜索工单 / 项目" />' +
+        '<select class="select" id="node-filter">' +
+          '<option value="all">全部节点</option>' +
+          '<option value="进入验收">进入验收</option>' +
+          '<option value="发布前">发布前</option>' +
+        '</select>' +
+        '<span class="spacer"></span>' +
+        '<span class="hint" id="run-count"></span>' +
+      '</div>' +
+      '<div class="card"><div class="table-wrap">' +
+        '<table class="aw-table">' +
+          '<thead><tr>' +
+            '<th style="min-width:210px">工单 / 项目</th>' +
+            '<th>节点</th>' +
+            '<th>交付模板</th>' +
+            '<th>结论</th>' +
+            '<th>检查项</th>' +
+            '<th style="min-width:132px">执行时间</th>' +
+            '<th>执行人</th>' +
+            '<th style="width:88px">操作</th>' +
+          '</tr></thead>' +
+          '<tbody id="run-tbody"></tbody>' +
+        '</table>' +
+      '</div></div>';
+
+    document.querySelectorAll('#filter-seg button').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-filter') === state.filter);
+      b.addEventListener('click', () => { state.filter = b.getAttribute('data-filter'); renderList(); });
+    });
+    const search = document.getElementById('run-search');
+    search.value = state.q;
+    search.addEventListener('input', () => { state.q = search.value; updateRunTable(); });
+    const nodeSel = document.getElementById('node-filter');
+    nodeSel.value = state.nodeFilter;
+    nodeSel.addEventListener('change', () => { state.nodeFilter = nodeSel.value; updateRunTable(); });
+    updateRunTable();
+  }
+
+  function updateRunTable() {
+    if (!document.getElementById('summary')) return;
+    const all = state.runs;
+    const stats = { all: all.length, pass: 0, block: 0, verify: 0 };
+    all.forEach((r) => { stats[r.conclusion] += 1; });
+    document.getElementById('summary').innerHTML =
+      statCard('全部检查记录', stats.all, '') +
+      statCard('通过', stats.pass, 'pass') +
+      statCard('阻塞', stats.block, 'block') +
+      statCard('无法验证', stats.verify, 'verify');
+
+    const q = state.q.trim().toLowerCase();
+    const rows = all.filter((r) => {
+      if (state.filter !== 'all' && r.conclusion !== state.filter) return false;
+      if (state.nodeFilter !== 'all' && r.node !== state.nodeFilter) return false;
+      if (q && !(r.workitemName.toLowerCase().includes(q) || r.workitemId.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('run-tbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8"><div class="aw-empty"><div class="aw-empty-title">没有匹配的质控记录</div><div>调整筛选条件，或对工单执行一次质控检查。</div></div></td></tr>';
+    } else {
+      tbody.innerHTML = rows.map((r) => {
+        const passed = r.items.filter((i) => i.status === 'pass').length;
+        return '<tr data-run="' + r.id + '" style="cursor:pointer">' +
+          '<td><div class="t-title">' + esc(r.workitemName) + '</div><div class="t-sub">' + esc(r.workitemId) + ' · ' + esc(r.workitemType) + '</div></td>' +
+          '<td>' + esc(r.node) + '</td>' +
+          '<td>' + esc(r.templateName) + '</td>' +
+          '<td>' + conclusionTag(r.conclusion) + '</td>' +
+          '<td class="t-strong">' + passed + ' / ' + r.items.length + '</td>' +
+          '<td class="mono">' + esc(r.executedAt) + '</td>' +
+          '<td>' + esc(r.executedBy) + '</td>' +
+          '<td><button class="btn-link" data-open="' + r.id + '">查看记录</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+    document.getElementById('run-count').textContent = '共 ' + rows.length + ' 条';
+
+    tbody.querySelectorAll('tr[data-run]').forEach((tr) => {
+      tr.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open]')) return;
+        location.hash = '#/quality/run/' + tr.getAttribute('data-run');
+      });
+    });
+    tbody.querySelectorAll('[data-open]').forEach((b) => {
+      b.addEventListener('click', (e) => { e.stopPropagation(); location.hash = '#/quality/run/' + b.getAttribute('data-open'); });
+    });
+  }
+
+  function statCard(label, value, cls) {
+    return '<div class="stat"><div class="stat-label">' + label + '</div><div class="stat-value ' + (cls || '') + '">' + value + '</div></div>';
+  }
+
+  // ---------- execute modal ----------
+  function openExecuteModal() {
+    state.pendingExec = null;
+    const options = WORKITEMS.map((w) => '<option value="' + w.id + '">' + esc(w.name) + ' · ' + esc(w.id) + '</option>').join('');
+    modalRoot.innerHTML =
+      '<div class="overlay" data-close-overlay>' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="exec-title">' +
+          '<div class="modal-head">' +
+            '<div><h2 class="modal-title" id="exec-title">执行质控检查</h2><div class="modal-sub">选择工单与关键节点，汇总已有证据生成一条质控结论。</div></div>' +
+            '<button class="icon-btn" data-action="close-modal" aria-label="关闭">✕</button>' +
+          '</div>' +
+          '<div class="modal-body" id="exec-body"></div>' +
+          '<div class="modal-foot" id="exec-foot"></div>' +
+        '</div>' +
+      '</div>';
+    renderExecForm('WI-10231', '进入验收');
+    bindModalCommon();
+  }
+
+  function renderExecForm(workitemId, node) {
+    const wi = workitemById(workitemId) || WORKITEMS[0];
+    const templateKey = wi.template;
+    const tpl = templateByKey(templateKey);
+    const enabled = tpl.items.filter((i) => i.enabled);
+    const requiredCount = enabled.filter((i) => i.required).length;
+    const templateOptions = TEMPLATES.filter((t) => t.scope === 'template')
+      .map((t) => '<option value="' + t.key + '"' + (t.key === templateKey ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
+
+    document.getElementById('exec-body').innerHTML =
+      '<div class="split-2">' +
+        '<div>' +
+          '<div class="field"><div class="field-label">工单<span class="req">*</span></div>' +
+            '<select class="select" id="exec-workitem">' + WORKITEMS.map((w) => '<option value="' + w.id + '"' + (w.id === wi.id ? ' selected' : '') + '>' + esc(w.name) + ' · ' + esc(w.id) + '</option>').join('') + '</select></div>' +
+          '<div class="field"><div class="field-label">关键节点<span class="req">*</span></div>' +
+            '<select class="select" id="exec-node">' +
+              '<option value="进入验收"' + (node === '进入验收' ? ' selected' : '') + '>进入验收</option>' +
+              '<option value="发布前"' + (node === '发布前' ? ' selected' : '') + '>发布前</option>' +
+            '</select></div>' +
+          '<div class="field"><div class="field-label">质控模板</div>' +
+            '<select class="select" id="exec-template">' + templateOptions + '</select>' +
+            '<div class="hint" style="margin-top:4px">工单类型「' + esc(wi.type) + '」默认使用「' + esc(workitemById(wi.id).template === 'sec' ? '安全敏感模板' : '标准交付模板') + '」，可临时改用其他模板。</div></div>' +
+        '</div>' +
+        '<div class="card card-pad" style="box-shadow:none">' +
+          '<div class="card-title">本次将校验 ' + enabled.length + ' 项（必检 ' + requiredCount + ' 项）</div>' +
+          '<div class="row-wrap">' + enabled.map((i) => '<span class="tag ' + (i.required ? 'tag-block' : 'tag-skip') + '">' + esc(i.name) + (i.required ? ' · 必检' : ' · 选检') + '</span>').join('') + '</div>' +
+          '<div class="hint" style="margin-top:10px">证据来源：代码评审、单元测试、安全检查、CI 流水线、E2E 记录、工单文档。仅读取已有证据，不触发任何环节重新执行。</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="notice" style="margin-top:14px"><span>ⓘ</span><span>质控检查不会自动放行或阻止已在运行的任务，也不会改变工单状态；结论仅供人工决策与审计追溯。</span></div>';
+
+    document.getElementById('exec-foot').innerHTML =
+      '<button class="btn" data-action="close-modal">取消</button>' +
+      '<button class="btn btn-primary" data-action="run-exec">开始检查</button>';
+
+    const wiSel = document.getElementById('exec-workitem');
+    wiSel.addEventListener('change', () => {
+      renderExecForm(wiSel.value, document.getElementById('exec-node').value);
+    });
+  }
+
+  function runExecution() {
+    const workitemId = document.getElementById('exec-workitem').value;
+    const node = document.getElementById('exec-node').value;
+    const templateKey = document.getElementById('exec-template').value;
+    const wi = workitemById(workitemId);
+
+    document.getElementById('exec-body').innerHTML = '<div class="loading-block"><span class="spin"></span><span>正在汇总已有证据并生成质控结论…</span></div>';
+    document.getElementById('exec-foot').innerHTML = '';
+
+    setTimeout(() => {
+      const snapshot = fingerprint(workitemId);
+      const existing = state.runs.find((r) => r.workitemId === workitemId && r.node === node && r.templateKey === templateKey && r.snapshot === snapshot);
+      let run;
+      let duplicate = false;
+      if (existing) {
+        run = existing;
+        duplicate = true;
+      } else {
+        run = makeRun(wi, node, templateKey, stamp(new Date()), '当前用户');
+        state.runs.unshift(run);
+      }
+      state.pendingExec = run.id;
+      renderExecResult(run, duplicate);
+    }, 650);
+  }
+
+  function renderExecResult(run, duplicate) {
+    const c = CONCLUSION[run.conclusion];
+    const requiredMissing = run.items.filter((i) => i.required && i.status === 'block');
+    const requiredVerify = run.items.filter((i) => i.required && i.status === 'verify');
+    let title = '';
+    let desc = '';
+    if (run.conclusion === 'pass') {
+      title = '质控通过，可进入下一环节';
+      desc = '全部 ' + run.items.filter((i) => i.required).length + ' 项必检均通过。选检项不影响本次结论。';
+    } else if (run.conclusion === 'block') {
+      title = '质控阻塞，存在 ' + requiredMissing.length + ' 项必检未通过';
+      desc = '请补齐或修复以下必检项后重新执行；质控不会自动放行或阻止运行中的任务。';
+    } else {
+      title = '无法验证，' + requiredVerify.length + ' 项必检证据不可用';
+      desc = '证据过期、无权限或读取失败时按无法验证处理，不判定为通过。';
+    }
+
+    const missingHtml = (requiredMissing.length || requiredVerify.length)
+      ? '<div class="notice warn" style="margin-top:12px"><span>!</span><div>' +
+          '<div style="font-weight:600;margin-bottom:4px">需处理项</div>' +
+          run.items.filter((i) => i.required && (i.status === 'block' || i.status === 'verify'))
+            .map((i) => '<div>· ' + esc(i.name) + '：' + esc(i.reason) + '</div>').join('') +
+        '</div></div>'
+      : '';
+
+    document.getElementById('exec-body').innerHTML =
+      (duplicate ? '<div class="notice" style="margin-bottom:12px"><span>ⓘ</span><span>该工单在相同节点、相同证据快照下已有结论，已返回既有记录 <b class="mono">' + esc(run.id) + '</b>，未新增重复记录。</span></div>' : '') +
+      '<div class="banner banner-' + c.cls + '"><span class="banner-icon">' + c.icon + '</span><div>' +
+        '<div class="banner-title">' + title + '</div>' +
+        '<div class="banner-desc">' + desc + '</div>' +
+      '</div></div>' +
+      missingHtml +
+      '<div style="margin:14px 0 8px" class="row"><b style="font-size:13px">检查项明细</b><span class="spacer"></span><span class="hint mono">' + esc(run.id) + '</span></div>' +
+      '<div class="checklist">' + run.items.map(renderCheckRow).join('') + '</div>';
+
+    document.getElementById('exec-foot').innerHTML =
+      '<button class="btn" data-action="close-modal">关闭</button>' +
+      '<button class="btn btn-primary" data-action="open-result">查看完整记录</button>';
+    document.querySelector('[data-action="open-result"]').addEventListener('click', () => {
+      closeModal();
+      location.hash = '#/quality/run/' + run.id;
+    });
+  }
+
+  function renderCheckRow(i) {
+    const cls = i.status;
+    return '<div class="check-row">' +
+      '<span class="check-rail ' + cls + '"></span>' +
+      '<div class="check-main">' +
+        '<div class="check-name">' + esc(i.name) +
+          '<span class="' + (i.required ? 'check-req' : 'check-opt') + '">' + (i.required ? '必检' : '选检') + '</span>' +
+          '<span class="tag tag-src">' + esc(i.source) + '</span>' +
+        '</div>' +
+        '<div class="check-meta">规则：' + esc(i.rule) + (i.ref ? ' · 证据：' + esc(i.ref) : '') + (i.evidenceAt ? ' · ' + esc(i.evidenceAt) : '') + '</div>' +
+        (i.reason ? '<div class="check-reason">' + esc(i.reason) + '</div>' : '') +
+      '</div>' +
+      '<div class="check-side">' + itemTag(i.status) + '</div>' +
+    '</div>';
+  }
+
+  function bindModalCommon() {
+    const overlay = modalRoot.querySelector('[data-close-overlay]');
+    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) closeModal(); });
+    const closeBtn = modalRoot.querySelector('[data-action="close-modal"]');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    document.addEventListener('keydown', escClose);
+  }
+  function escClose(e) { if (e.key === 'Escape') closeModal(); }
+  function closeModal() {
+    modalRoot.innerHTML = '';
+    document.removeEventListener('keydown', escClose);
+    state.pendingExec = null;
+    if (location.hash === '#/quality' || location.hash === '') updateRunTable();
+  }
+
+  // ---------- detail page ----------
+  function renderDetail(id) {
+    const run = state.runs.find((r) => r.id === id);
+    if (!run) {
+      app.innerHTML = '<div class="aw-empty"><div class="aw-empty-title">未找到该质控记录</div><div><a href="#/quality">返回质控检查</a></div></div>';
+      return;
+    }
+    const c = CONCLUSION[run.conclusion];
+    const requiredMissing = run.items.filter((i) => i.required && i.status === 'block');
+    const requiredVerify = run.items.filter((i) => i.required && i.status === 'verify');
+    const history = state.runs.filter((r) => r.workitemId === run.workitemId);
+
+    let bannerTitle = '';
+    let bannerDesc = '';
+    if (run.conclusion === 'pass') {
+      bannerTitle = '全部必检项通过，可进入下一环节';
+      bannerDesc = '质控结论仅作汇总与校验，最终放行由人工决定。';
+    } else if (run.conclusion === 'block') {
+      bannerTitle = '必检项缺失或未通过，存在 ' + requiredMissing.length + ' 项阻塞';
+      bannerDesc = '缺失项与原因见下方清单；补齐证据后可重新执行，重复执行同一证据快照只保留一条结论。';
+    } else {
+      bannerTitle = '必检项证据不可用，无法判定通过';
+      bannerDesc = '证据过期、无权限或读取失败时标记为无法验证，系统不会伪造通过。';
+    }
+
+    app.innerHTML =
+      '<div class="detail-head">' +
+        '<div>' +
+          '<div class="row" style="margin-bottom:6px"><a href="#/quality" class="btn-link">← 返回质控检查</a></div>' +
+          '<h1 class="detail-title">' + esc(run.workitemName) + ' · ' + esc(run.node) + ' ' + conclusionTag(run.conclusion) + '</h1>' +
+          '<div class="detail-sub">' + esc(run.workitemId) + ' · ' + esc(run.workitemType) + ' · ' + esc(run.templateName) + ' · 记录编号 <span class="mono">' + esc(run.id) + '</span></div>' +
+        '</div>' +
+        '<div class="page-actions"><button class="btn" data-action="goto-list">返回列表</button></div>' +
+      '</div>' +
+      '<div class="banner banner-' + c.cls + '" style="margin-bottom:12px"><span class="banner-icon">' + c.icon + '</span><div>' +
+        '<div class="banner-title">' + bannerTitle + '</div><div class="banner-desc">' + bannerDesc + '</div>' +
+      '</div></div>' +
+      '<div class="meta-grid" style="margin-bottom:12px">' +
+        metaItem('执行时间', run.executedAt) +
+        metaItem('执行人', run.executedBy + ' · ' + run.trigger) +
+        metaItem('关键节点', run.node) +
+        metaItem('证据快照', '指纹 ' + hashShort(run.snapshot) + ' · 重复执行可复用') +
+      '</div>' +
+      '<div class="split-2">' +
+        '<div class="stack-12">' +
+          '<div class="card">' +
+            '<div class="card-pad" style="border-bottom:1px solid var(--aw-border)"><div class="row"><b>检查项明细</b><span class="spacer"></span><span class="hint">' + run.items.filter((i) => i.required).length + ' 项必检 · ' + run.items.filter((i) => !i.required).length + ' 项选检</span></div></div>' +
+            '<div class="checklist" style="border:0;border-radius:0">' + run.items.map(renderCheckRow).join('') + '</div>' +
+          '</div>' +
+          (requiredMissing.length || requiredVerify.length
+            ? '<div class="card card-pad"><div class="card-title">缺失与无法验证清单</div><div class="stack-8">' +
+                run.items.filter((i) => i.required && (i.status === 'block' || i.status === 'verify')).map((i) =>
+                  '<div class="row" style="align-items:flex-start"><span style="flex-shrink:0">' + itemTag(i.status) + '</span><div><div style="font-weight:500">' + esc(i.name) + '</div><div class="hint">' + esc(i.reason) + '</div></div></div>'
+                ).join('') +
+              '</div></div>'
+            : '') +
+        '</div>' +
+        '<div class="stack-12">' +
+          '<div class="card card-pad"><div class="card-title">追溯信息</div>' +
+            '<div class="stack-8" style="font-size:12px">' +
+              traceRow('记录编号', run.id, true) +
+              traceRow('模板版本', run.templateName + ' · v2026.12') +
+              traceRow('证据来源', '代码评审 / 单元测试 / 安全检查 / CI / E2E / 工单文档') +
+              traceRow('执行方式', run.trigger + '（人工触发）') +
+              traceRow('去重规则', '工单 + 节点 + 模板 + 证据快照相同则复用原记录') +
+            '</div>' +
+          '</div>' +
+          '<div class="card card-pad"><div class="card-title">同工单检查历史</div>' +
+            '<ul class="timeline">' + history.map((h) =>
+              '<li class="' + h.conclusion + '"><div class="tl-title">' + esc(h.node) + ' ' + conclusionTag(h.conclusion) + (h.id === run.id ? '<span class="tag tag-src">当前记录</span>' : '') + '</div>' +
+                '<div class="tl-time">' + esc(h.executedAt) + ' · ' + esc(h.executedBy) + ' · <a href="#/quality/run/' + h.id + '">' + esc(h.id) + '</a></div></li>'
+            ).join('') + '</ul>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const back = app.querySelector('[data-action="goto-list"]');
+    back.addEventListener('click', () => { location.hash = '#/quality'; });
+  }
+
+  function metaItem(label, value) {
+    return '<div class="meta-item"><div class="meta-label">' + label + '</div><div class="meta-value">' + esc(value) + '</div></div>';
+  }
+  function traceRow(label, value, mono) {
+    return '<div class="row" style="align-items:flex-start"><span class="hint" style="width:74px;flex-shrink:0">' + label + '</span><span class="' + (mono ? 'mono' : '') + '" style="color:var(--aw-text);word-break:break-all">' + esc(value) + '</span></div>';
+  }
+  function hashShort(s) {
+    let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h.toString(16).slice(0, 6);
+  }
+
+  // ---------- config page ----------
+  function renderConfig() {
+    const list = TEMPLATES.filter((t) => t.scope === state.scope);
+    if (!list.some((t) => t.key === state.activeTemplate)) state.activeTemplate = list[0].key;
+    const tpl = templateByKey(state.activeTemplate);
+    const enabled = tpl.items.filter((i) => i.enabled);
+    const requiredCount = enabled.filter((i) => i.required).length;
+
+    app.innerHTML =
+      '<div class="page-head">' +
+        '<div><h1 class="page-title">检查项配置</h1>' +
+          '<div class="page-desc">质控检查项可按交付模板或工单类型维护。必检项缺失或证据不可用时产生阻塞 / 无法验证结论；停用的检查项不参与执行。</div></div>' +
+        '<div class="page-actions">' +
+          '<button class="btn" data-action="reset-config">恢复演示默认</button>' +
+          '<button class="btn btn-primary" data-action="save-config">保存配置</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="segmented" id="scope-seg" style="margin-bottom:12px">' +
+        '<button data-scope="template">按交付模板</button>' +
+        '<button data-scope="type">按工单类型</button>' +
+      '</div>' +
+      '<div class="config-layout">' +
+        '<div class="card card-pad">' +
+          '<div class="card-title">' + (state.scope === 'template' ? '交付模板' : '工单类型') + '</div>' +
+          '<div class="template-list">' + list.map((t) =>
+            '<div class="template-item ' + (t.key === state.activeTemplate ? 'active' : '') + '" data-tpl="' + t.key + '">' +
+              '<div class="t-name">' + esc(t.name) + '</div><div class="t-desc">' + esc(t.desc) + '</div>' +
+            '</div>').join('') +
+          '</div>' +
+          '<div class="notice" style="margin-top:12px"><span>ⓘ</span><span>工单类型条目用于未显式指定模板的工单；显式选择模板时以模板为准。</span></div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="config-head">' +
+            '<div><div style="font-weight:600">' + esc(tpl.name) + '</div><div class="hint">共 ' + enabled.length + ' 项启用 · 必检 ' + requiredCount + ' 项 · 模板版本 v2026.12</div></div>' +
+            '<button class="btn btn-sm" data-action="add-item">＋ 新增检查项</button>' +
+          '</div>' +
+          '<div id="config-items">' + tpl.items.map((i, idx) => renderConfigItem(tpl, i, idx)).join('') + '</div>' +
+          '<div class="card-pad" style="border-top:1px solid var(--aw-border)"><div class="notice"><span>ⓘ</span><span>保存后配置作用于后续新执行的检查，不回溯修改历史记录；停用必检项需二次确认（原型中以 toast 提示）。</span></div></div>' +
+        '</div>' +
+      '</div>';
+
+    document.querySelectorAll('#scope-seg button').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-scope') === state.scope);
+      b.addEventListener('click', () => { state.scope = b.getAttribute('data-scope'); renderConfig(); });
+    });
+    document.querySelectorAll('[data-tpl]').forEach((el) => {
+      el.addEventListener('click', () => { state.activeTemplate = el.getAttribute('data-tpl'); renderConfig(); });
+    });
+    document.querySelectorAll('[data-action="toggle-required"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = tpl.items.find((i) => i.id === btn.getAttribute('data-id'));
+        item.required = !item.required;
+        renderConfig();
+        toast(item.required ? '「' + item.name + '」已设为必检' : '「' + item.name + '」已改为选检');
+      });
+    });
+    document.querySelectorAll('[data-action="toggle-enabled"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = tpl.items.find((i) => i.id === btn.getAttribute('data-id'));
+        item.enabled = !item.enabled;
+        renderConfig();
+        toast(item.enabled ? '已启用「' + item.name + '」' : '已停用「' + item.name + '」', item.enabled ? '' : 'warn');
+      });
+    });
+    document.querySelector('[data-action="save-config"]').addEventListener('click', () => {
+      toast('配置已保存：' + tpl.name + '（原型本地生效）', 'success');
+    });
+    document.querySelector('[data-action="reset-config"]').addEventListener('click', resetConfig);
+    document.querySelector('[data-action="add-item"]').addEventListener('click', () => openAddItemModal(tpl));
+  }
+
+  function renderConfigItem(tpl, item, idx) {
+    return '<div class="config-item" style="' + (item.enabled ? '' : 'opacity:.55') + '">' +
+      '<span class="drag" title="拖拽排序（原型仅展示）">⋮⋮</span>' +
+      '<div class="config-item-main">' +
+        '<div class="config-item-name">' + esc(item.name) + ' <span class="tag tag-src">' + esc(item.source) + '</span> <span class="hint mono">' + esc(item.id) + '</span></div>' +
+        '<div class="config-item-rule">规则：' + esc(item.rule) + '</div>' +
+      '</div>' +
+      '<div class="switch-label"><span>必检</span><button type="button" role="switch" aria-checked="' + item.required + '" class="switch ' + (item.required ? 'on' : '') + '" data-action="toggle-required" data-id="' + esc(item.id) + '" aria-label="' + esc(item.name) + ' 是否必检"></button></div>' +
+      '<div class="switch-label"><span>启用</span><button type="button" role="switch" aria-checked="' + item.enabled + '" class="switch ' + (item.enabled ? 'on' : '') + '" data-action="toggle-enabled" data-id="' + esc(item.id) + '" aria-label="' + esc(item.name) + ' 是否启用"></button></div>' +
+    '</div>';
+  }
+
+  function resetConfig() {
+    const base = state.scope === 'template' ? clone(BASE_STANDARD) : clone(BASE_STANDARD);
+    const sec = state.scope === 'template' ? clone(BASE_SECURITY) : clone(BASE_SECURITY);
+    TEMPLATES.forEach((t) => {
+      if (t.scope !== state.scope) return;
+      const security = t.key === 'sec' || t.key === 'type-security';
+      t.items = clone(security ? sec : base);
+    });
+    renderConfig();
+    toast('已恢复演示默认配置');
+  }
+
+  function openAddItemModal(tpl) {
+    modalRoot.innerHTML =
+      '<div class="overlay" data-close-overlay><div class="modal" style="width:520px" role="dialog" aria-modal="true" aria-labelledby="add-title">' +
+        '<div class="modal-head"><div><h2 class="modal-title" id="add-title">新增检查项</h2><div class="modal-sub">添加到「' + esc(tpl.name) + '」</div></div>' +
+          '<button class="icon-btn" data-action="close-modal" aria-label="关闭">✕</button></div>' +
+        '<div class="modal-body">' +
+          '<div class="field"><div class="field-label">检查项名称<span class="req">*</span></div><input class="input" id="add-name" placeholder="例如：接口兼容性检查" /></div>' +
+          '<div class="field"><div class="field-label">证据来源<span class="req">*</span></div>' +
+            '<select class="select" id="add-source">' + ['代码评审', '单元测试', '安全检查', 'CI 流水线', 'E2E 记录', '工单文档'].map((s) => '<option>' + s + '</option>').join('') + '</select></div>' +
+          '<div class="field"><div class="field-label">判定规则<span class="req">*</span></div><input class="input" id="add-rule" placeholder="例如：接口兼容性报告无阻断项" /></div>' +
+          '<div class="field"><div class="field-label">必检项</div>' +
+            '<select class="select" id="add-required"><option value="yes">是（缺失时阻塞）</option><option value="no">否（仅提示）</option></select></div>' +
+          '<div id="add-error" class="field-error" style="display:none"></div>' +
+        '</div>' +
+        '<div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" data-action="submit-item">添加</button></div>' +
+      '</div></div>';
+
+    const overlay = modalRoot.querySelector('[data-close-overlay]');
+    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) closeModal(); });
+    modalRoot.querySelectorAll('[data-action="close-modal"]').forEach((b) => b.addEventListener('click', closeModal));
+    document.addEventListener('keydown', escClose);
+    modalRoot.querySelector('[data-action="submit-item"]').addEventListener('click', () => {
+      const name = document.getElementById('add-name').value.trim();
+      const rule = document.getElementById('add-rule').value.trim();
+      const err = document.getElementById('add-error');
+      if (!name || !rule) {
+        err.textContent = '请填写检查项名称与判定规则';
+        err.style.display = 'block';
+        return;
+      }
+      tpl.items.push({
+        id: 'CUSTOM-' + (tpl.items.length + 1),
+        name,
+        source: document.getElementById('add-source').value,
+        rule,
+        required: document.getElementById('add-required').value === 'yes',
+        enabled: true,
+      });
+      closeModal();
+      renderConfig();
+      toast('已新增检查项「' + name + '」', 'success');
+    });
+  }
+
+  // ---------- placeholder ----------
+  function renderPlaceholder() {
+    app.innerHTML = '<div class="placeholder"><h2>该页面不在本次原型范围</h2><div>本原型聚焦「交付项目质控」相关页面：质控检查、检查项配置、质控记录详情。</div>' +
+      '<div style="margin-top:14px"><a class="btn btn-primary" href="#/quality">前往质控检查</a></div></div>';
+  }
+
+  // ---------- global events ----------
+  document.addEventListener('click', (e) => {
+    const exec = e.target.closest('[data-action="open-exec"]');
+    if (exec) { openExecuteModal(); return; }
+    const run = e.target.closest('[data-action="run-exec"]');
+    if (run) { runExecution(); return; }
+    const close = e.target.closest('[data-action="close-modal"]');
+    if (close) { closeModal(); return; }
+  });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+</script>
+</body>
+</html>

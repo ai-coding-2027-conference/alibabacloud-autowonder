@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>超级马斯克 · SUPER MUSK</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SM</div>
+        <div class="brand-text">
+          <strong>SUPER MUSK</strong>
+          <span>超级马斯克 · 沙盒</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span>
+          <span>指挥中心</span>
+        </button>
+        <button class="nav-item" data-view="market">
+          <span class="nav-icon">⌘</span>
+          <span>资产市场</span>
+          <span class="nav-badge" id="market-badge">16</span>
+        </button>
+        <button class="nav-item" data-view="forge">
+          <span class="nav-icon">✦</span>
+          <span>项目工坊</span>
+        </button>
+        <button class="nav-item" data-view="space">
+          <span class="nav-icon">◉</span>
+          <span>星际开发</span>
+          <span class="nav-badge dot" id="space-badge"></span>
+        </button>
+        <button class="nav-item" data-view="consortium">
+          <span class="nav-icon">◎</span>
+          <span>财团联盟</span>
+        </button>
+      </nav>
+
+      <div class="side-card">
+        <div class="side-card-title">本赛季节律</div>
+        <div class="cycle">第 12 赛季 <span>· 2027</span></div>
+        <div class="progress thin"><i style="width: 64%"></i></div>
+        <div class="side-card-foot">64% · 距离「火星独立日」还有 36 天</div>
+      </div>
+
+      <div class="side-user">
+        <img src="./assets/avatar.png" alt="Super Musk avatar" />
+        <div>
+          <strong>MUSK PRIME</strong>
+          <span>超级马斯克 · LV.99</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span id="view-kicker">COMMAND CENTER</span>
+          <h1 id="view-title">指挥中心</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="funds-chip">
+            <span class="funds-label">可用资金</span>
+            <span class="funds-value">∞</span>
+            <span class="funds-hint">无限额度</span>
+          </div>
+          <div class="influence-chip">
+            <span class="funds-label">全球影响力</span>
+            <span class="funds-value" id="influence-value">92%</span>
+          </div>
+          <button class="icon-btn" id="bell-btn" aria-label="通知">
+            <span>▴</span>
+            <i class="bell-dot"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main"></main>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-root" hidden></div>
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+  <script src="./mock.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

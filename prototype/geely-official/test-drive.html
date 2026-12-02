@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>预约试驾 · 吉利汽车</title>
+  <meta name="description" content="在线预约吉利汽车试驾，选择车型与就近经销商。">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="page-inner">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="吉利汽车首页">
+        <span class="brand-en">GEELY</span><span class="brand-cn">吉利汽车</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <div class="nav-item has-menu">
+          <a href="models.html" aria-expanded="false" aria-haspopup="true">车型<span class="caret" aria-hidden="true"></span></a>
+          <div class="mega-menu">
+            <div class="container mega-inner">
+              <div class="mega-col">
+                <h4>中国星</h4>
+                <a href="model-detail.html?model=xingyue-l-plus">星越L PLUS</a>
+                <a href="model-detail.html?model=xingrui-l-plus">星瑞L PLUS</a>
+                <a href="models.html">星瑞</a>
+                <a href="models.html">星越L</a>
+              </div>
+              <div class="mega-col">
+                <h4>星愿 · ICON · 牛仔</h4>
+                <a href="model-detail.html?model=xingyuan">全新吉利星愿</a>
+                <a href="model-detail.html?model=icon">26款ICON巧克力</a>
+                <a href="models.html">吉利牛仔</a>
+              </div>
+              <div class="mega-col">
+                <h4>帝豪 · 缤系</h4>
+                <a href="model-detail.html?model=dihao">全新帝豪向上</a>
+                <a href="models.html">第5代帝豪</a>
+                <a href="model-detail.html?model=binyue">2027款缤越超能版</a>
+                <a href="models.html">缤越L</a>
+              </div>
+              <div class="mega-col">
+                <h4>博系</h4>
+                <a href="model-detail.html?model=boyue-l">全新第四代博越L</a>
+                <a href="models.html">博越L i-HEV</a>
+                <a href="models.html">2027款博越</a>
+                <a href="models.html">博越REV</a>
+              </div>
+              <div class="mega-col">
+                <h4>豪越 · 雷达</h4>
+                <a href="model-detail.html?model=haoyue-l">第三代豪越L</a>
+                <a href="models.html">豪越L尊享款</a>
+                <a href="model-detail.html?model=radar-ev">吉利雷达金刚EV</a>
+                <a href="models.html">雷达地平线PHEV</a>
+              </div>
+              <div class="mega-promo">
+                <img src="assets/img/model-suv-blue.jpg" alt="全新吉利星愿">
+                <div>
+                  <strong>全新吉利星愿</strong>
+                  <p>新质感灵动纯电轿车 · 410km 真续航</p>
+                  <a href="model-detail.html?model=xingyuan">了解详情 →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item"><a href="index.html#brand">品牌</a></div>
+        <div class="nav-item"><a href="index.html#news">资讯</a></div>
+        <div class="nav-item"><a href="index.html#service">售后</a></div>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-line btn-sm" href="dealers.html">经销商查询</a>
+        <a class="btn btn-primary btn-sm" href="test-drive.html" aria-current="page">预约试驾</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="form-page">
+      <div class="container form-layout">
+        <div class="form-copy">
+          <p class="eyebrow">Test Drive</p>
+          <h1>预约试驾<br>开启智能出行</h1>
+          <p>选择心仪的车型与就近经销商，专属顾问将在 24 小时内与您联系，为你安排到店或上门试驾。</p>
+          <div class="perks">
+            <div class="perk"><span class="no">01</span><div><strong>1 对 1 专属顾问</strong><p>全程陪同讲解，深度体验车型亮点。</p></div></div>
+            <div class="perk"><span class="no">02</span><div><strong>多门店灵活选择</strong><p>全国授权经销商网络，就近安排试驾。</p></div></div>
+            <div class="perk"><span class="no">03</span><div><strong>到店试驾礼遇</strong><p>完成试驾即可领取专属到店礼（演示）。</p></div></div>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h2>填写预约信息</h2>
+          <p class="hint">带 <span style="color:#d64545">*</span> 为必填项，演示环境请使用验证码 123456。</p>
+          <form id="testDriveForm" novalidate>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="tdModel">试驾车型<span class="req">*</span></label>
+                <select id="tdModel" name="model" required>
+                  <option value="">请选择试驾车型</option>
+                </select>
+                <span class="error">请选择试驾车型</span>
+              </div>
+              <div class="field">
+                <label for="tdProvince">所在省份<span class="req">*</span></label>
+                <select id="tdProvince" name="province" required>
+                  <option value="">请选择省份</option>
+                </select>
+                <span class="error">请选择所在省份</span>
+              </div>
+              <div class="field">
+                <label for="tdCity">所在城市<span class="req">*</span></label>
+                <select id="tdCity" name="city" required disabled>
+                  <option value="">请先选择省份</option>
+                </select>
+                <span class="error">请选择所在城市</span>
+              </div>
+              <div class="field full">
+                <label for="tdDealer">经销商<span class="req">*</span></label>
+                <select id="tdDealer" name="dealer" required disabled>
+                  <option value="">请先选择城市</option>
+                </select>
+                <span class="error">请选择经销商</span>
+              </div>
+              <div class="field">
+                <label for="tdName">姓名<span class="req">*</span></label>
+                <input id="tdName" name="name" type="text" placeholder="请输入您的姓名" autocomplete="name">
+                <span class="error">请填写您的姓名</span>
+              </div>
+              <div class="field">
+                <label for="tdPhone">手机号<span class="req">*</span></label>
+                <input id="tdPhone" name="phone" type="tel" inputmode="numeric" placeholder="请输入 11 位手机号" autocomplete="tel">
+                <span class="error">请填写正确的 11 位手机号</span>
+              </div>
+              <div class="field full">
+                <label for="tdCode">手机验证码<span class="req">*</span></label>
+                <div class="code-row">
+                  <input id="tdCode" name="code" type="text" inputmode="numeric" placeholder="请输入 6 位验证码" autocomplete="one-time-code">
+                  <button class="code-btn" type="button" id="sendCode">获取验证码</button>
+                </div>
+                <span class="error">请填写 6 位验证码</span>
+              </div>
+              <div class="agree">
+                <input id="tdAgree" type="checkbox">
+                <label for="tdAgree">我已阅读并了解本网站的 <a href="index.html#brand">隐私政策</a>，我们承诺将严格保障您的个人信息安全。</label>
+              </div>
+              <p class="agree-error" id="agreeError">请先阅读并勾选隐私政策</p>
+              <button class="btn btn-primary btn-block" type="submit">立即预约</button>
+            </div>
+          </form>
+          <p class="form-note">演示原型：表单不会真实提交，填写内容仅用于本地交互演示。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" type="button" aria-label="关闭">×</button>
+      <div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3 id="successTitle">预约提交成功</h3>
+      <p>我们已收到您的试驾预约，专属顾问将在 24 小时内与您电话确认具体时间。</p>
+      <div class="booking-summary" id="summaryBody"></div>
+      <button class="btn btn-dark btn-block" type="button" data-close>我知道了</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0">
+        <span>© 浙江吉利控股集团有限公司 版权所有（设计原型占位文本）</span>
+        <nav aria-label="页脚链接">
+          <a href="index.html#brand">隐私政策</a>
+          <a href="index.html#brand">用户协议</a>
+          <a href="dealers.html">经销商查询</a>
+          <a href="index.html#service">合作邀请</a>
+        </nav>
+        <span class="demo-note">设计评审演示原型 · 页面数据与图片均为占位内容</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-top" type="button" aria-label="回到顶部">↑</button>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

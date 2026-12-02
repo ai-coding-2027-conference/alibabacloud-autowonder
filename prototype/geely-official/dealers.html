@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>经销商查询 · 吉利汽车</title>
+  <meta name="description" content="查询吉利汽车授权经销商与体验中心，预约到店试驾。">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="page-inner">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="吉利汽车首页">
+        <span class="brand-en">GEELY</span><span class="brand-cn">吉利汽车</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <div class="nav-item has-menu">
+          <a href="models.html" aria-expanded="false" aria-haspopup="true">车型<span class="caret" aria-hidden="true"></span></a>
+          <div class="mega-menu">
+            <div class="container mega-inner">
+              <div class="mega-col">
+                <h4>中国星</h4>
+                <a href="model-detail.html?model=xingyue-l-plus">星越L PLUS</a>
+                <a href="model-detail.html?model=xingrui-l-plus">星瑞L PLUS</a>
+                <a href="models.html">星瑞</a>
+                <a href="models.html">星越L</a>
+              </div>
+              <div class="mega-col">
+                <h4>星愿 · ICON · 牛仔</h4>
+                <a href="model-detail.html?model=xingyuan">全新吉利星愿</a>
+                <a href="model-detail.html?model=icon">26款ICON巧克力</a>
+                <a href="models.html">吉利牛仔</a>
+              </div>
+              <div class="mega-col">
+                <h4>帝豪 · 缤系</h4>
+                <a href="model-detail.html?model=dihao">全新帝豪向上</a>
+                <a href="models.html">第5代帝豪</a>
+                <a href="model-detail.html?model=binyue">2027款缤越超能版</a>
+                <a href="models.html">缤越L</a>
+              </div>
+              <div class="mega-col">
+                <h4>博系</h4>
+                <a href="model-detail.html?model=boyue-l">全新第四代博越L</a>
+                <a href="models.html">博越L i-HEV</a>
+                <a href="models.html">2027款博越</a>
+                <a href="models.html">博越REV</a>
+              </div>
+              <div class="mega-col">
+                <h4>豪越 · 雷达</h4>
+                <a href="model-detail.html?model=haoyue-l">第三代豪越L</a>
+                <a href="models.html">豪越L尊享款</a>
+                <a href="model-detail.html?model=radar-ev">吉利雷达金刚EV</a>
+                <a href="models.html">雷达地平线PHEV</a>
+              </div>
+              <div class="mega-promo">
+                <img src="assets/img/model-suv-blue.jpg" alt="全新吉利星愿">
+                <div>
+                  <strong>全新吉利星愿</strong>
+                  <p>新质感灵动纯电轿车 · 410km 真续航</p>
+                  <a href="model-detail.html?model=xingyuan">了解详情 →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item"><a href="index.html#brand">品牌</a></div>
+        <div class="nav-item"><a href="index.html#news">资讯</a></div>
+        <div class="nav-item"><a href="index.html#service">售后</a></div>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-line btn-sm" href="dealers.html" aria-current="page">经销商查询</a>
+        <a class="btn btn-primary btn-sm" href="test-drive.html">预约试驾</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="dealers-page">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="index.html">首页</a><span aria-hidden="true">/</span><span>经销商查询</span>
+        </nav>
+        <p class="eyebrow">Dealers</p>
+        <h1 style="font-size:40px;letter-spacing:.08em;font-weight:600">经销商查询</h1>
+        <p style="color:var(--muted);margin-top:14px;max-width:620px">选择省份与城市，或直接搜索门店名称，查找离你最近的吉利汽车授权经销商与体验中心。</p>
+
+        <div class="dealer-filters" role="group" aria-label="经销商筛选">
+          <label for="dealerProvince" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">省份</label>
+          <select id="dealerProvince">
+            <option value="">全部省份</option>
+          </select>
+          <label for="dealerCity" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">城市</label>
+          <select id="dealerCity">
+            <option value="">全部城市</option>
+          </select>
+          <label for="dealerSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">搜索经销商</label>
+          <input id="dealerSearch" type="text" placeholder="搜索经销商名称或地址" autocomplete="off">
+          <button class="btn btn-line" type="button" id="dealerReset">重置筛选</button>
+        </div>
+
+        <div class="result-bar" style="padding-top:0">
+          <span>共 <strong id="dealerCount">0</strong> 家经销商</span>
+          <span class="count-note">距离为演示数据 · 门店信息仅供原型演示</span>
+        </div>
+
+        <div class="dealer-empty" id="dealerEmpty">
+          <p style="font-size:18px;color:var(--ink);margin-bottom:8px">未找到匹配的经销商</p>
+          <p>试试更换省份或城市，或清空搜索关键词。</p>
+        </div>
+
+        <div class="dealer-layout">
+          <div class="dealer-list" id="dealerList"><noscript>请启用 JavaScript 查看经销商列表。</noscript></div>
+          <aside class="map-panel" aria-label="经销商位置示意地图">
+            <span class="map-label">门店分布示意</span>
+            <span class="pin" style="left:24%;top:38%"></span>
+            <span class="pin" style="left:52%;top:26%"></span>
+            <span class="pin" style="left:64%;top:52%"></span>
+            <span class="pin" style="left:36%;top:64%"></span>
+            <span class="pin" style="left:74%;top:72%"></span>
+            <span class="map-note">地图为示意占位，正式版本接入高德地图选点</span>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-col">
+          <h4>车型</h4>
+          <ul>
+            <li><a href="model-detail.html?model=xingyue-l-plus">星越L PLUS</a></li>
+            <li><a href="model-detail.html?model=xingrui-l-plus">星瑞L PLUS</a></li>
+            <li><a href="model-detail.html?model=dihao">全新帝豪向上</a></li>
+            <li><a href="model-detail.html?model=binyue">2027款缤越超能版</a></li>
+            <li><a href="model-detail.html?model=boyue-l">全新第四代博越L</a></li>
+            <li><a href="models.html">查看全部车型</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>购车服务</h4>
+          <ul>
+            <li><a href="test-drive.html">预约试驾</a></li>
+            <li><a href="dealers.html">经销商查询</a></li>
+            <li><a href="index.html#service">金融方案</a></li>
+            <li><a href="index.html#service">置换服务</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>售后服务</h4>
+          <ul>
+            <li><a href="index.html#service">售后服务</a></li>
+            <li><a href="dealers.html">服务站查询</a></li>
+            <li><a href="index.html#service">道路救援</a></li>
+            <li><a href="index.html#service">动力电池回收网点查询</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>关于吉利</h4>
+          <ul>
+            <li><a href="index.html#brand">关于吉利</a></li>
+            <li><a href="index.html#news">品牌资讯</a></li>
+            <li><a href="index.html#brand">加入我们</a></li>
+            <li><a href="index.html#brand">合作邀请</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4 style="color:#fff;font-size:14px;font-weight:500;letter-spacing:.1em;margin-bottom:8px">服务热线</h4>
+          <p class="footer-phone">400-886-9888</p>
+          <p>周一至周日 09:00–21:00</p>
+          <div class="qr-row">
+            <div class="qr-box"><img class="qr" src="assets/img/qr-placeholder.svg" alt="" width="84" height="84">下载吉利汽车 APP</div>
+            <div class="qr-box"><img class="qr" src="assets/img/qr-placeholder.svg" alt="" width="84" height="84">关注官方微信</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 浙江吉利控股集团有限公司 版权所有（设计原型占位文本）</span>
+        <nav aria-label="页脚链接">
+          <a href="index.html#brand">隐私政策</a>
+          <a href="index.html#brand">用户协议</a>
+          <a href="dealers.html">经销商查询</a>
+          <a href="index.html#service">合作邀请</a>
+        </nav>
+        <span class="demo-note">设计评审演示原型 · 页面数据与图片均为占位内容</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-top" type="button" aria-label="回到顶部">↑</button>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

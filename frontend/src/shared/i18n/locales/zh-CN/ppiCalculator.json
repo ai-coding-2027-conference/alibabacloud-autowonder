@@ -1,0 +1,63 @@
+{
+  "title": "PPI 计算器",
+  "description": "在分辨率、屏幕尺寸与 PPI 之间互相换算，并得出长宽比。",
+  "modeLabel": "计算方式",
+  "modes": {
+    "ppi": "分辨率 + 尺寸 → PPI",
+    "resolution": "PPI + 长宽比 + 尺寸 → 分辨率",
+    "size": "PPI + 分辨率 → 尺寸",
+    "ppiShort": "算 PPI",
+    "resolutionShort": "算分辨率",
+    "sizeShort": "算尺寸"
+  },
+  "fields": {
+    "resolution": "分辨率",
+    "width": "宽",
+    "height": "高",
+    "pixel": "px",
+    "inch": "英寸",
+    "ppi": "PPI",
+    "ppiHint": "每英寸像素数",
+    "diagonal": "对角线尺寸",
+    "diagonalHint": "屏幕对角线长度",
+    "aspectRatio": "长宽比",
+    "ratioWidth": "宽",
+    "ratioHeight": "高"
+  },
+  "actions": {
+    "clear": "清空",
+    "copy": "复制结果",
+    "copied": "已复制"
+  },
+  "result": {
+    "title": "计算结果",
+    "empty": "填写参数后自动计算结果",
+    "primary": {
+      "ppi": "每英寸像素数",
+      "resolution": "输出分辨率",
+      "size": "对角线尺寸"
+    },
+    "ppi": "PPI",
+    "ppiUnit": "像素 / 英寸",
+    "resolution": "分辨率",
+    "diagonal": "对角线尺寸",
+    "aspectRatio": "长宽比",
+    "aspectDecimal": "宽高比数值",
+    "pixels": "总像素",
+    "megapixels": "百万像素",
+    "screenWidth": "屏幕宽度",
+    "screenHeight": "屏幕高度",
+    "inch": "英寸",
+    "cm": "cm"
+  },
+  "formula": {
+    "ppi": "PPI = √(宽² + 高²) ÷ 对角线英寸",
+    "resolution": "按长宽比分配对角线像素总数，四舍五入为整数像素",
+    "size": "尺寸 = √(宽² + 高²) ÷ PPI",
+    "inchToCm": "1 英寸 = 2.54 厘米"
+  },
+  "preview": {
+    "title": "比例预览",
+    "caption": "屏幕示意，仅体现长宽比"
+  }
+}

@@ -19,6 +19,7 @@ export type NavLabelKey =
   | 'nav.scheduledTasks'
   | 'nav.executions'
   | 'nav.recycled'
+  | 'nav.ppiCalculator'
   | 'nav.squads'
   | 'nav.sdlc'
   | 'nav.executors'
@@ -72,6 +73,7 @@ export const NAV_SPACES: NavSpace[] = [
       { key: '/scheduled-tasks', labelKey: 'nav.scheduledTasks', icon: 'clock', aliases: ['/scheduled-task-runs'], requiresScheduledTasks: true },
       { key: '/executions', labelKey: 'nav.executions', icon: 'history' },
       { key: '/workitems/recycled', labelKey: 'nav.recycled', icon: 'trash' },
+      { key: '/tools/ppi-calculator', labelKey: 'nav.ppiCalculator', icon: 'table' },
     ],
   },
   {

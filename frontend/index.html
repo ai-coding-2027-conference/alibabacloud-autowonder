@@ -6,7 +6,28 @@
     <title></title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cbd5e1'/%3E%3C/svg%3E" type="image/svg+xml" />
     <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cbd5e1'/%3E%3C/svg%3E" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cbd5e1'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f97316'/%3E%3C/svg%3E" />
+    <script>
+      // Design-preview only: seed a mock session so the prototype is reachable
+      // without a backend. Real deployments are served from '/', so this no-ops.
+      (function () {
+        try {
+          if (location.pathname.indexOf('/design-preview/') !== 0) return;
+          if (localStorage.getItem('aw-auth')) return;
+          localStorage.setItem('aw-auth', JSON.stringify({
+            version: 3,
+            state: {
+              accessToken: 'design-preview-token',
+              refreshToken: 'design-preview-refresh',
+              user: { id: 1, username: 'designer', nickname: 'Design Preview', email: 'design@example.com', isAdmin: true },
+              currentWorkspace: { id: 1, name: 'Design Preview', description: 'Preview workspace', accessLevel: 'ADMIN', isOwner: true, canManage: true },
+              accessLevel: 'ADMIN',
+              readOnlyDomains: []
+            }
+          }));
+        } catch (e) { /* ignore storage errors */ }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -53,6 +53,7 @@ import { ScheduledTaskCapabilityGate } from '@/features/scheduledTask/ScheduledT
 import { EnvironmentVariablesPage } from '@/features/environmentVariables/EnvironmentVariablesPage';
 import { HelpCenterPage } from '@/features/help/HelpCenterPage';
 import { SharedArtifactPage } from '@/features/workitem/SharedArtifactPage';
+import { PpiCalculatorPage } from '@/features/ppiCalculator/PpiCalculatorPage';
 
 const WorkitemDetailPage = lazyWithChunkReload(() => import('@/features/workitem/WorkitemDetailPage')
   .then(module => ({ default: module.WorkitemDetailPage })));
@@ -120,6 +121,7 @@ export function createAppRoutes(): RouteObject[] {
         { index: true, element: <Navigate to="/workbench" replace /> },
         { path: '/workbench', element: <WorkbenchPage /> },
         { path: '/overview', element: <DeliveryOverviewPage /> },
+        { path: '/tools/ppi-calculator', element: <PpiCalculatorPage /> },
         { path: '/workitems', element: <WorkitemListPage /> },
         { path: '/workitems/new', element: <WorkitemCreatePage /> },
         { path: '/workitems/recycled', element: <WorkitemRecycleBinPage /> },

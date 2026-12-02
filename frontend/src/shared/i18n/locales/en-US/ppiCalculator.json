@@ -1,0 +1,63 @@
+{
+  "title": "PPI Calculator",
+  "description": "Convert between resolution, screen size and PPI, and get the aspect ratio.",
+  "modeLabel": "Calculation",
+  "modes": {
+    "ppi": "Resolution + Size → PPI",
+    "resolution": "PPI + Aspect ratio + Size → Resolution",
+    "size": "PPI + Resolution → Size",
+    "ppiShort": "PPI",
+    "resolutionShort": "Resolution",
+    "sizeShort": "Size"
+  },
+  "fields": {
+    "resolution": "Resolution",
+    "width": "Width",
+    "height": "Height",
+    "pixel": "px",
+    "inch": "in",
+    "ppi": "PPI",
+    "ppiHint": "Pixels per inch",
+    "diagonal": "Diagonal size",
+    "diagonalHint": "Screen diagonal length",
+    "aspectRatio": "Aspect ratio",
+    "ratioWidth": "W",
+    "ratioHeight": "H"
+  },
+  "actions": {
+    "clear": "Clear",
+    "copy": "Copy result",
+    "copied": "Copied"
+  },
+  "result": {
+    "title": "Result",
+    "empty": "Enter the values to see the result",
+    "primary": {
+      "ppi": "Pixels per inch",
+      "resolution": "Output resolution",
+      "size": "Diagonal size"
+    },
+    "ppi": "PPI",
+    "ppiUnit": "pixels / inch",
+    "resolution": "Resolution",
+    "diagonal": "Diagonal size",
+    "aspectRatio": "Aspect ratio",
+    "aspectDecimal": "Width / height",
+    "pixels": "Total pixels",
+    "megapixels": "Megapixels",
+    "screenWidth": "Screen width",
+    "screenHeight": "Screen height",
+    "inch": "in",
+    "cm": "cm"
+  },
+  "formula": {
+    "ppi": "PPI = √(W² + H²) ÷ diagonal inches",
+    "resolution": "Distribute the diagonal pixel count by the aspect ratio, rounded to whole pixels",
+    "size": "Size = √(W² + H²) ÷ PPI",
+    "inchToCm": "1 inch = 2.54 cm"
+  },
+  "preview": {
+    "title": "Ratio preview",
+    "caption": "Screen sketch that only reflects the aspect ratio"
+  }
+}

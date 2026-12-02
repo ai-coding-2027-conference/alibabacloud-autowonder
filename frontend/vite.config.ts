@@ -14,6 +14,51 @@ export default defineConfig({
   plugins: [react(), autowonderPlugin, {
     name: 'autowonder-dev-server',
     apply: 'serve',
+    // Hosted design previews have no backend. Serve the minimal read-only
+    // endpoints the shell needs to boot so the prototype is navigable.
+    configureServer(server) {
+      if (!autowonderPluginPath) return;
+      server.middlewares.use((req, res, next) => {
+        const url = req.url || '';
+        const assetBase = process.env.VITE_BASE || '/';
+        const send = (data: unknown) => {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify({ success: true, data }));
+        };
+        if (url.startsWith('/api/platform/branding/public')) {
+          return send({
+            platformName: 'AutoWonder',
+            logoUrl: `${assetBase}logo.svg`,
+            themeKey: 'aliyun-orange',
+            primaryColor: '#f97316',
+            domain: null,
+            mcpBaseUrl: '',
+            recommendedRuntimeVersion: '0.3.48',
+            deploymentVersion: 'design-preview',
+            communityEdition: false,
+            canManage: false,
+          });
+        }
+        if (url.startsWith('/api/workspaces/current/membership')) {
+          return send({ accessLevel: 'ADMIN', readOnlyDomains: [] });
+        }
+        if (url.startsWith('/api/workspace-guide')) {
+          return send({
+            eligible: false,
+            status: null,
+            stage: null,
+            substep: null,
+            conversationId: null,
+            clientMessageId: null,
+            version: null,
+            globallyDisabled: true,
+            capabilityReady: false,
+          });
+        }
+        next();
+      });
+    },
     config(config, { mode, isPreview }) {
       const hostedPreview = config.base?.startsWith('/design-preview/');
       return {

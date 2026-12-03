@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280" />
+<title>康澜健康 CRM · 客户管理演示</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">康</div>
+      <div class="brand-text">
+        <strong>康澜健康 CRM</strong>
+        <span>健康管理客户系统</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-route="dashboard" class="nav-item"><span class="nav-icon">◧</span>工作台</a>
+      <a href="#/customers" data-route="customers" class="nav-item"><span class="nav-icon">◍</span>客户管理</a>
+      <a href="#/renewals" data-route="renewals" class="nav-item"><span class="nav-icon">◑</span>续约预警</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-note">演示环境 · 模拟数据</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">工作台</div>
+      <div class="topbar-right">
+        <div class="global-search">
+          <span class="search-icon">⌕</span>
+          <input id="globalSearch" placeholder="搜索客户姓名 / 手机号" />
+        </div>
+        <div class="user-chip"><span class="avatar">李</span>李晓梅 · 客户经理</div>
+      </div>
+    </header>
+
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="modal-mask" id="modalMask"><div class="modal" id="modal"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

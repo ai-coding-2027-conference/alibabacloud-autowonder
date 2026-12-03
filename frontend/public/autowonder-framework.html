@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AutoWonder 框架原理解析</title>
+<style>
+:root{
+  --bg:#171e23;--panel:#1b2329;--sidebar:#151b21;--raised:#263039;--field:#1a232a;
+  --border:#34404a;--border-soft:#2b353d;--text:#f1f3f5;--muted:#b9c4ce;--dim:#8d99a6;
+  --accent:#0064c8;--accent-text:#339dff;--accent-hover:#5cadff;--accent-weak:rgba(51,157,255,.14);--accent-faint:rgba(51,157,255,.07);
+  --ai:#9d8cff;--ai-bg:rgba(157,140,255,.14);--success:#49d8a2;--success-bg:rgba(73,216,162,.12);
+  --warning:#f5cc58;--warning-bg:rgba(245,204,88,.12);--error:#ff938f;--error-bg:rgba(255,147,143,.12);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --shadow:0 10px 30px rgba(0,0,0,.28);
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(51,157,255,.35)}
+a{color:var(--accent-text);text-decoration:none}
+a:hover{color:var(--accent-hover)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-width:1180px}
+.rail{position:sticky;top:0;height:100vh;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.rail-brand{padding:22px 22px 18px;border-bottom:1px solid var(--border-soft)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(145deg,#1f6fd0,#0c3f79);color:#eaf4ff;font-weight:700;font-size:12px;letter-spacing:.4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.brand-name{font-size:14px;font-weight:700;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:var(--dim);margin-top:2px}
+.rail-nav{flex:1;overflow-y:auto;padding:14px 10px 18px}
+.rail-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px;border-radius:7px;color:var(--muted);font-size:12.5px;border-left:2px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.rail-nav button:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.rail-nav button[aria-current="true"]{background:var(--accent-weak);color:var(--text);border-left-color:var(--accent-text)}
+.rail-nav .n{font-family:var(--mono);font-size:10.5px;color:var(--dim);width:18px;flex:none}
+.rail-nav button[aria-current="true"] .n{color:var(--accent-text)}
+.rail-foot{padding:14px 22px 18px;border-top:1px solid var(--border-soft);font-size:10.5px;color:var(--dim);line-height:1.6}
+
+.progress{position:fixed;top:0;left:272px;right:0;height:2px;background:transparent;z-index:30}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-text),var(--ai));transition:width .1s linear}
+
+main{min-width:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 44px 96px}
+
+/* hero */
+.hero{position:relative;padding:76px 0 52px;border-bottom:1px solid var(--border-soft);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-160px -80px auto;height:520px;background:radial-gradient(60% 60% at 30% 20%,rgba(51,157,255,.16),transparent 70%),radial-gradient(45% 45% at 80% 0%,rgba(157,140,255,.12),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(185,196,206,.14) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 85%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);font-weight:600}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--accent-text)}
+h1{font-size:38px;line-height:1.25;margin:16px 0 14px;letter-spacing:-.5px;font-weight:700}
+.hero-lead{max-width:760px;font-size:15.5px;color:var(--muted);line-height:1.85;margin:0}
+.hero-lead strong{color:var(--text);font-weight:600}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:rgba(27,35,41,.7);font-size:12px;color:var(--muted)}
+.chip b{color:var(--text);font-family:var(--mono);font-size:12px}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-text);box-shadow:0 0 10px var(--accent-text)}
+
+/* flow strip */
+.flow-strip{margin-top:36px;padding:18px;border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);background:linear-gradient(180deg,rgba(38,48,57,.55),rgba(27,35,41,.55));display:flex;align-items:center;gap:8px;overflow-x:auto}
+.flow-node{flex:none;padding:8px 12px;border-radius:7px;border:1px solid var(--border);background:var(--panel);font-size:12px;color:var(--muted);white-space:nowrap}
+.flow-node b{display:block;color:var(--text);font-size:12px;font-weight:600}
+.flow-node small{display:block;font-size:10.5px;color:var(--dim);line-height:1.4}
+.flow-node.is-key{border-color:rgba(51,157,255,.45);background:var(--accent-faint)}
+.flow-node.is-ai{border-color:rgba(157,140,255,.4);background:rgba(157,140,255,.06)}
+.flow-arrow{flex:none;color:var(--dim);font-family:var(--mono);font-size:12px}
+
+/* sections */
+.sec{padding:62px 0 6px;scroll-margin-top:16px}
+.sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:26px}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--accent-text);border:1px solid rgba(51,157,255,.4);border-radius:6px;padding:3px 7px;letter-spacing:.06em;flex:none;margin-top:3px;background:var(--accent-faint)}
+.sec-head h2{font-size:24px;margin:0 0 6px;letter-spacing:-.2px;font-weight:650}
+.sec-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:820px}
+.sub{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:30px 0 12px}
+
+/* cards */
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px 16px}
+.card h3{margin:0 0 8px;font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--muted);font-size:12.8px;line-height:1.75}
+.card .tag{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--border);border-radius:4px;padding:0 5px;line-height:18px;font-weight:400}
+.card-num{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--accent-weak);color:var(--accent-text);font-family:var(--mono);font-size:11px;flex:none}
+.accent-card{border-color:rgba(51,157,255,.35);background:linear-gradient(180deg,rgba(51,157,255,.06),rgba(27,35,41,.9))}
+.callout{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);border-left:3px solid var(--accent-text);border-radius:8px;background:var(--field);color:var(--muted);font-size:12.8px;line-height:1.75;margin-top:18px}
+.callout b{color:var(--text)}
+.callout .ic{flex:none;color:var(--accent-text);font-family:var(--mono);font-size:11px;padding-top:2px}
+.callout.warn{border-left-color:var(--warning)}
+.callout.warn .ic{color:var(--warning)}
+
+/* architecture */
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;text-align:left;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:var(--panel);transition:border-color .15s,background .15s,transform .15s}
+.layer:hover{border-color:rgba(51,157,255,.45);background:var(--accent-faint)}
+.layer[aria-pressed="true"]{border-color:var(--accent-text);background:linear-gradient(90deg,rgba(51,157,255,.13),rgba(27,35,41,.6));box-shadow:inset 0 0 0 1px rgba(51,157,255,.2)}
+.layer .idx{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.layer .lt{font-size:14px;font-weight:650;margin-bottom:3px}
+.layer .ld{font-size:12.2px;color:var(--muted);line-height:1.6}
+.layer .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:430px}
+.mini{font-size:10.5px;color:var(--muted);border:1px solid var(--border);background:var(--field);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.layer-detail{margin-top:12px;border:1px solid var(--border);border-radius:9px;background:var(--field);padding:18px 20px;min-height:132px}
+.layer-detail h4{margin:0 0 8px;font-size:13.5px}
+.layer-detail ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.6px;line-height:1.85}
+.layer-detail code{color:var(--accent-text);background:rgba(51,157,255,.08);border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:11.5px}
+
+/* model */
+.model-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.model-col{border:1px solid var(--border);border-radius:9px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.model-col-head{padding:11px 14px;border-bottom:1px solid var(--border-soft);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;background:rgba(255,255,255,.02)}
+.model-item{padding:11px 14px;border-bottom:1px solid var(--border-soft)}
+.model-item:last-child{border-bottom:0}
+.model-item h4{margin:0;font-size:12.8px;font-weight:600}
+.model-item h4 code{font-family:var(--mono);font-size:10.5px;color:var(--dim);font-weight:400;margin-left:6px}
+.model-item p{margin:4px 0 0;font-size:11.8px;color:var(--muted);line-height:1.6}
+.relations{margin-top:16px;border:1px solid var(--border);border-radius:9px;background:var(--field);padding:14px 18px}
+.relations ol{margin:0;padding-left:18px;color:var(--muted);font-size:12.6px;line-height:1.9}
+.relations b{color:var(--text)}
+.relations code{font-family:var(--mono);font-size:11.5px;color:var(--accent-text)}
+
+/* status machine */
+.sm-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:11.5px;margin-bottom:12px}
+.sm-legend span{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:7px;height:7px;border-radius:50%}
+.sm-chain{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.status{flex:1 1 118px;min-width:104px;border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:10px 10px 9px;text-align:left;transition:border-color .15s,background .15s,transform .15s;position:relative}
+.status:hover{border-color:rgba(51,157,255,.5);transform:translateY(-1px)}
+.status[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-weak)}
+.status .sname{display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--text)}
+.status .sdesc{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
+.status.is-ok{border-bottom:2px solid var(--success)}
+.status.is-bad{border-bottom:2px solid var(--error)}
+.status.is-warn{border-bottom:2px solid var(--warning)}
+.status.is-pause{border-bottom:2px solid var(--ai)}
+.branch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.branch-row .status{flex:0 1 auto;min-width:120px}
+.sm-detail{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.sm-main{border:1px solid var(--border);border-radius:9px;background:var(--field);padding:18px 20px;min-height:150px}
+.sm-main .kicker{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.sm-main h4{margin:6px 0 8px;font-family:var(--mono);font-size:15px}
+.sm-main p{margin:0;color:var(--muted);font-size:12.8px;line-height:1.8}
+.sm-facts{border:1px solid var(--border);border-radius:9px;background:var(--panel);padding:16px 18px}
+.sm-facts dt{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-top:10px}
+.sm-facts dt:first-child{margin-top:0}
+.sm-facts dd{margin:3px 0 0;font-size:12.4px;color:var(--text);line-height:1.65}
+.sm-facts dd code{font-family:var(--mono);font-size:11.5px;color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--raised);border-radius:7px;padding:6px 12px;font-size:12px;color:var(--text);transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent-text);background:var(--accent-faint)}
+.btn.primary{background:var(--accent-text);border-color:var(--accent-text);color:#0d1620;font-weight:600}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.sm-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+
+/* package */
+.pkg{display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);gap:16px}
+.tree{border:1px solid var(--border);border-radius:9px;background:var(--field);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.95;color:var(--muted);background-image:linear-gradient(180deg,rgba(51,157,255,.04),transparent 40%)}
+.tree .f{color:var(--text)}
+.tree .d{color:var(--accent-text)}
+.tree .c{color:var(--dim)}
+.tree .opt{color:var(--dim);font-style:italic}
+.pkg-side{display:flex;flex-direction:column;gap:12px}
+.pkg-side .card{padding:16px}
+.toggle-row{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;margin-bottom:12px}
+.toggle-row button{padding:6px 12px;font-size:12px;color:var(--muted);background:var(--field)}
+.toggle-row button[aria-pressed="true"]{background:var(--accent-weak);color:var(--text);font-weight:600}
+.panel{display:none}
+.panel.is-on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.kv{width:100%;border-collapse:collapse;font-size:12px}
+.kv th{text-align:left;color:var(--dim);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.kv td{padding:6px 8px;border-bottom:1px solid var(--border-soft);color:var(--muted);vertical-align:top}
+.kv td:first-child{font-family:var(--mono);color:var(--text);white-space:nowrap}
+.kv tr:last-child td{border-bottom:0}
+
+/* protocol */
+.frames{display:grid;grid-template-columns:minmax(0,0.75fr) minmax(0,1.25fr);gap:16px}
+.frame-list{display:flex;flex-direction:column;gap:6px}
+.frame-btn{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);transition:border-color .15s,background .15s}
+.frame-btn:hover{border-color:rgba(51,157,255,.45)}
+.frame-btn[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-weak)}
+.dir{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;border-radius:4px;padding:1px 5px;line-height:16px;flex:none}
+.dir.down{background:var(--accent-weak);color:var(--accent-text)}
+.dir.up{background:var(--ai-bg);color:var(--ai)}
+.frame-btn b{font-family:var(--mono);font-size:11.5px;font-weight:600}
+.frame-btn small{display:block;color:var(--dim);font-size:10.5px;line-height:1.5}
+.code-box{background:#0f1519;border:1px solid var(--border);border-radius:9px;padding:16px 18px;min-height:300px;position:relative}
+.code-box pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.85;color:#cfe3f5;white-space:pre-wrap;word-break:break-word;display:none}
+.code-box pre.is-on{display:block}
+.code-box .code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-soft)}
+.code-head .title{font-family:var(--mono);font-size:11px;color:var(--accent-text);letter-spacing:.03em}
+.code-head .note{font-size:11px;color:var(--dim)}
+.copy{border:1px solid var(--border);border-radius:5px;padding:1px 8px;font-size:10.5px;color:var(--muted);background:var(--panel)}
+.copy:hover{color:var(--text);border-color:var(--accent-text)}
+
+/* sdlc */
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:16px;align-items:start}
+.flow-list{display:flex;flex-direction:column;gap:8px}
+.flow-item{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.flow-item .fi-ic{width:26px;height:26px;border-radius:6px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;background:var(--accent-weak);color:var(--accent-text)}
+.flow-item.alt .fi-ic{background:var(--ai-bg);color:var(--ai)}
+.flow-item h4{margin:0 0 3px;font-size:12.8px;font-weight:600}
+.flow-item p{margin:0;font-size:11.9px;color:var(--muted);line-height:1.65}
+.step-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.step-table th{text-align:left;color:var(--dim);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:7px 8px;border-bottom:1px solid var(--border)}
+.step-table td{padding:7px 8px;border-bottom:1px solid var(--border-soft);color:var(--muted);vertical-align:top}
+.step-table td:first-child{font-family:var(--mono);font-size:11.5px;color:var(--text);white-space:nowrap}
+.step-table tr:last-child td{border-bottom:0}
+
+/* agents */
+.ver-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px;border:1px solid var(--border);border-radius:9px;background:var(--field)}
+.ver{flex:1 1 150px;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:12px 14px}
+.ver b{display:block;font-family:var(--mono);font-size:11.5px}
+.ver small{display:block;color:var(--dim);font-size:11px;line-height:1.55;margin-top:4px}
+.ver.on{border-color:rgba(73,216,162,.5);background:rgba(73,216,162,.06)}
+.ver.rev{border-color:rgba(245,204,88,.45);background:rgba(245,204,88,.05)}
+.ver .badge{font-size:9.5px;letter-spacing:.06em;padding:1px 6px;border-radius:4px;background:var(--raised);color:var(--muted);margin-left:6px;vertical-align:1px}
+.check-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--panel);font-size:11.8px;color:var(--muted)}
+.check .tick{color:var(--success);font-family:var(--mono);flex:none}
+
+/* reliability */
+.rel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rel{padding:16px;border:1px solid var(--border);border-radius:9px;background:var(--panel);position:relative;overflow:hidden}
+.rel::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(51,157,255,.08),transparent 70%)}
+.rel h4{margin:0 0 6px;font-size:13px;font-weight:650}
+.rel p{margin:0;font-size:12.2px;color:var(--muted);line-height:1.7}
+.rel code{font-family:var(--mono);font-size:11px;color:var(--accent-text)}
+
+/* delivery timeline */
+.timeline{display:flex;gap:0;overflow-x:auto;padding:6px 0 18px}
+.tl-step{flex:1 1 0;min-width:116px;text-align:left;position:relative;padding:0 8px 0 0}
+.tl-step::before{content:"";position:absolute;left:14px;right:0;top:13px;height:1px;background:var(--border)}
+.tl-step:last-child::before{display:none}
+.tl-dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--dim);position:relative;z-index:1;transition:border-color .15s,background .15s,color .15s}
+.tl-step[aria-pressed="true"] .tl-dot{border-color:var(--accent-text);background:var(--accent-text);color:#0d1620}
+.tl-label{display:block;margin-top:8px;font-size:12px;color:var(--muted);padding-right:6px}
+.tl-step[aria-pressed="true"] .tl-label{color:var(--text);font-weight:600}
+.tl-detail{margin-top:6px;border:1px solid var(--border);border-radius:9px;background:var(--field);padding:18px 20px}
+.tl-detail h4{margin:0 0 10px;font-size:14px}
+.tl-detail .tl-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tl-detail .tlc{font-size:12.3px;color:var(--muted);line-height:1.7}
+.tl-detail .tlc b{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:4px;font-weight:600}
+
+/* code index */
+.idx-table{width:100%;border-collapse:collapse;font-size:12px}
+.idx-table th{text-align:left;padding:8px 10px;color:var(--dim);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.idx-table td{padding:9px 10px;border-bottom:1px solid var(--border-soft);color:var(--muted);vertical-align:top}
+.idx-table td:first-child{white-space:nowrap;color:var(--text)}
+.idx-table code{font-family:var(--mono);font-size:11px;color:var(--accent-text)}
+.idx-table tr:last-child td{border-bottom:0}
+.idx-table .copy{opacity:.7}
+.idx-table tr:hover .copy{opacity:1}
+
+footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border-soft);color:var(--dim);font-size:11.5px;line-height:1.8;display:flex;justify-content:space-between;gap:24px}
+footer .fnote{max-width:720px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--raised);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:12px;color:var(--text);box-shadow:var(--shadow);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:50}
+.toast.is-on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="readProgress"></i></div>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="brand-row"><span class="brand-mark">AW</span><div><div class="brand-name">AutoWonder</div><div class="brand-sub">框架原理解析 · Framework Core</div></div></div>
+    </div>
+    <nav class="rail-nav" id="railNav" aria-label="章节导航">
+      <button data-target="overview" aria-current="true"><span class="n">01</span>核心命题</button>
+      <button data-target="architecture"><span class="n">02</span>五层架构</button>
+      <button data-target="model"><span class="n">03</span>对象模型</button>
+      <button data-target="dispatch"><span class="n">04</span>派发生命周期</button>
+      <button data-target="package"><span class="n">05</span>任务包与执行胶囊</button>
+      <button data-target="protocol"><span class="n">06</span>通信协议</button>
+      <button data-target="sdlc"><span class="n">07</span>SDLC 与交接</button>
+      <button data-target="agents"><span class="n">08</span>员工与小队</button>
+      <button data-target="reliability"><span class="n">09</span>可靠性与边界</button>
+      <button data-target="delivery"><span class="n">10</span>交付主线</button>
+      <button data-target="index"><span class="n">11</span>代码索引</button>
+    </nav>
+    <div class="rail-foot">依据当前仓库代码与文档整理<br/>只读讲解页 · 不含任何凭据</div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+      <header class="hero" id="overview">
+        <span class="eyebrow">Framework Core Explained</span>
+        <h1>AutoWonder 是怎么运转的</h1>
+        <p class="hero-lead">AutoWonder 把「软件交付」建模成一组<strong>确定性的状态与记录</strong>：人创建工单，工单绑定一位数字员工和一份 SDLC 执行手册；平台服务端负责排队、冻结上下文、打包、派发、记录与交接；执行器在独立环境里拉起本地 CLI，把 AI 的产出写回平台。<strong>AI 只在步骤内部做判断，流程推进由平台的状态机与交接协议决定。</strong></p>
+        <div class="hero-stats">
+          <span class="chip"><span class="dot"></span>工单是交付的最小单元</span>
+          <span class="chip"><span class="dot"></span>服务端确定性调度</span>
+          <span class="chip"><span class="dot"></span>执行器隔离运行</span>
+        </div>
+        <div class="flow-strip" aria-label="一次交付的主链路">
+          <div class="flow-node"><b>工单</b><small>需求 / 任务 / 缺陷</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node"><b>调度</b><small>入队 · 选执行器</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node is-key"><b>任务包</b><small>冻结上下文 · OSS</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node is-ai"><b>执行器</b><small>拉本地 CLI</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node"><b>结果 / 交接</b><small>下一棒是谁</small></div>
+          <span class="flow-arrow">↻</span>
+          <div class="flow-node"><b>交付</b><small>产物归档</small></div>
+        </div>
+      </header>
+
+      <!-- 01 -->
+      <section class="sec" id="core">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <div><h2>三个核心命题</h2><p>先把框架的取舍讲清楚：谁是事实来源，谁做调度，谁执行。</p></div>
+        </div>
+        <div class="grid g3">
+          <article class="card accent-card">
+            <h3><span class="card-num">1</span>工单是交付单元</h3>
+            <p>工单聚合需求正文、状态节点、负责人、SDLC 步骤、派发历史、讨论澄清与产物。所有入口——Web、IM、MCP——最终都围绕同一张工单协作。</p>
+          </article>
+          <article class="card">
+            <h3><span class="card-num">2</span>调度是确定性的</h3>
+            <p>一次派发从入队到结束有完整的状态机；重复帧、重复投递按幂等处理；超时、暂停、取消都有明确状态。模型不决定流程是否继续。</p>
+          </article>
+          <article class="card">
+            <h3><span class="card-num">3</span>执行是可替换的</h3>
+            <p>服务端不直接运行模型。任务包冻结上下文，执行器下载后挂载为 capsule，本地 CLI 按手册执行，结果通过 WebSocket 帧回传。</p>
+          </article>
+        </div>
+        <div class="callout">
+          <span class="ic">i</span>
+          <div><b>一句话概括：</b>工单指派 → 冻结上下文打 OSS 包 → 经 WebSocket 定向推给 token 对应的执行器 → 执行器下载、挂载、拉起 CLI → 回传状态、产物与交接 → 平台记录下一棒。循环直至交付完成或交回真人。</div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="sec" id="architecture">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <div><h2>五层架构</h2><p>从入口到基础设施，逐层看职责与真实模块。点击任意一层查看细节。</p></div>
+        </div>
+        <div class="layers" id="layerList">
+          <button class="layer" data-layer="entry" aria-pressed="true">
+            <span class="idx">L1</span>
+            <span><span class="lt">交互层 · 入口</span><span class="ld">Web 控制台、IM、个人 MCP、开放 REST API，共用同一套工作空间权限。</span></span>
+            <span class="chips"><span class="mini">工单 / 看板</span><span class="mini">设计评审</span><span class="mini">钉钉 / 飞书</span><span class="mini">/api/mcp</span></span>
+          </button>
+          <button class="layer" data-layer="platform" aria-pressed="false">
+            <span class="idx">L2</span>
+            <span><span class="lt">平台服务层 · 业务事实</span><span class="ld">工单与状态机、PRD 版本、数字员工版本、小队、能力、记忆、仓库、通知与审计。</span></span>
+            <span class="chips"><span class="mini">WorkitemService</span><span class="mini">status_template</span><span class="mini">PRD 版本</span><span class="mini">权限</span></span>
+          </button>
+          <button class="layer" data-layer="dispatch" aria-pressed="false">
+            <span class="idx">L3</span>
+            <span><span class="lt">调度层 · 派发生命周期</span><span class="ld">选执行器、冻结上下文、打包上传、下发帧、处理结果与交接、恢复与补偿。</span></span>
+            <span class="chips"><span class="mini">DispatchService</span><span class="mini">TaskPackager</span><span class="mini">HandoffService</span><span class="mini">Checkpoint</span></span>
+          </button>
+          <button class="layer" data-layer="runtime" aria-pressed="false">
+            <span class="idx">L4</span>
+            <span><span class="lt">执行层 · 隔离运行</span><span class="ld">执行器守护进程维持长连、下载校验任务包、挂载 capsule、拉起本地 CLI 并回传。</span></span>
+            <span class="chips"><span class="mini">autowonder connect</span><span class="mini">capsule</span><span class="mini">Qoder / Claude / Codex</span></span>
+          </button>
+          <button class="layer" data-layer="infra" aria-pressed="false">
+            <span class="idx">L5</span>
+            <span><span class="lt">基础设施</span><span class="ld">MySQL 存事实，Redis 管在线与路由，OSS 存包与产物，WebSocket 是唯一双向信道。</span></span>
+            <span class="chips"><span class="mini">MySQL 8</span><span class="mini">Redis</span><span class="mini">OSS</span><span class="mini">WebSocket</span></span>
+          </button>
+        </div>
+        <div class="layer-detail" id="layerDetail" aria-live="polite"></div>
+      </section>
+
+      <!-- 03 -->
+      <section class="sec" id="model">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <div><h2>对象模型</h2><p>框架的核心不是页面，而是这些持久化对象。名称与数据库表、代码包保持一致。</p></div>
+        </div>
+        <div class="model-grid">
+          <div class="model-col">
+            <div class="model-col-head">交付对象</div>
+            <div class="model-item"><h4>工作空间<code>org / tenant_id</code></h4><p>隔离边界；成员访问等级 READ_ONLY &lt; READ_WRITE &lt; ADMIN。</p></div>
+            <div class="model-item"><h4>工单<code>workitem</code></h4><p>work_type（REQ/TASK/BUG）、状态节点、负责人、SDLC 与当前步骤、标签、优先级。</p></div>
+            <div class="model-item"><h4>状态模板<code>status_template</code></h4><p>节点分类 INIT / IN_PROGRESS / DONE / CANCELED，加允许的流转边。</p></div>
+            <div class="model-item"><h4>派发<code>dispatch</code></h4><p>一次「把某工单某步交给某员工某执行器」的事实记录。</p></div>
+            <div class="model-item"><h4>PRD 设计版本<code>prd_design_version</code></h4><p>DRAFT → PENDING_REVIEW → CONFIRMED；确认后不可变。</p></div>
+            <div class="model-item"><h4>产物<code>artifact</code></h4><p>交付物、报告、补丁等；可分享、可下载。</p></div>
+          </div>
+          <div class="model-col">
+            <div class="model-col-head">执行主体</div>
+            <div class="model-item"><h4>数字员工<code>agent</code></h4><p>角色化的 AI worker，自带身份、职责、SDLC 与能力绑定。</p></div>
+            <div class="model-item"><h4>员工版本<code>agent_version</code></h4><p>DRAFT / PENDING_REVIEW / ONLINE；派发快照绑定具体版本。</p></div>
+            <div class="model-item"><h4>执行器<code>executor</code></h4><p>归属某员工的运行端；OFFLINE / ONLINE / BUSY，带启动配置。</p></div>
+            <div class="model-item"><h4>小队<code>squad</code></h4><p>协作 roster：谁负责哪一段，谁可以交接给谁。</p></div>
+            <div class="model-item"><h4>小队成员<code>squad_member</code></h4><p>数字员工与角色映射；出厂提供 4 套小队模板。</p></div>
+          </div>
+          <div class="model-col">
+            <div class="model-col-head">运行手册</div>
+            <div class="model-item"><h4>SDLC<code>sdlc</code></h4><p>数字员工的执行手册，定义入口步骤与整条 runbook。</p></div>
+            <div class="model-item"><h4>SDLC 步骤<code>sdlc_step</code></h4><p>指令、检查清单、完成门、超时、重试预算、处理器与状态推进。</p></div>
+            <div class="model-item"><h4>任务包<code>taskPackage.v1</code></h4><p>冻结身份、技能、记忆、步骤、仓库与队友产物的 zip 快照。</p></div>
+            <div class="model-item"><h4>执行快照<code>execution_snapshot</code></h4><p>每次入队冻结 SDLC 文档、步骤、员工版本与轮次来源。</p></div>
+          </div>
+          <div class="model-col">
+            <div class="model-col-head">知识与能力</div>
+            <div class="model-item"><h4>能力包<code>skill</code></h4><p>可上传的 SKILL.md / Hook / 工具包，绑定给员工版本。</p></div>
+            <div class="model-item"><h4>记忆<code>memory</code></h4><p>跨任务沉淀的经验与结论，按类型挂载进任务包。</p></div>
+            <div class="model-item"><h4>仓库<code>repo</code></h4><p>代码仓库、允许分支与员工权限；可含关系与结论。</p></div>
+            <div class="model-item"><h4>环境变量<code>environment_variable</code></h4><p>加密存储，挂载到员工；接口不回显明文。</p></div>
+          </div>
+        </div>
+        <div class="relations">
+          <ol>
+            <li>工单绑定 <code>sdlcId</code> 与 <code>currentStepId</code>，负责人是 <b>AGENT</b> 或 <b>HUMAN</b>。</li>
+            <li>派发 =（工单, 步骤, 员工, 执行器, attempt）；执行器必须归属该员工且在线，才可能被选中。</li>
+            <li>任务包在入队时冻结员工版本、步骤、小队 roster 与上一轮队友产物；之后改默认配置不影响进行中的轮次。</li>
+            <li>跨员工的推进由交接（handoff）显式声明，而不是派发结束自动猜下一棒。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="sec" id="dispatch">
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <div><h2>派发生命周期</h2><p>一次派发有 13 个状态。点击状态查看发生了什么、谁写入、落库到哪。可以自动播放主链路。</p></div>
+        </div>
+        <div class="sm-toolbar">
+          <div class="sm-legend">
+            <span><i class="legend-dot" style="background:var(--accent-text)"></i>主链路</span>
+            <span><i class="legend-dot" style="background:var(--success)"></i>成功终态</span>
+            <span><i class="legend-dot" style="background:var(--error)"></i>失败终态</span>
+            <span><i class="legend-dot" style="background:var(--warning)"></i>超时</span>
+            <span><i class="legend-dot" style="background:var(--ai)"></i>暂停族</span>
+          </div>
+          <button class="btn primary" id="playChain" type="button">自动播放主链路</button>
+        </div>
+        <div class="sm-chain" id="mainChain" role="group" aria-label="派发主链路"></div>
+        <div class="sub" style="margin-top:16px">分支与暂停族</div>
+        <div class="branch-row" id="branchRow" role="group" aria-label="派发分支状态"></div>
+        <div class="sm-detail">
+          <div class="sm-main" id="statusMain" aria-live="polite"></div>
+          <dl class="sm-facts" id="statusFacts"></dl>
+        </div>
+        <div class="callout">
+          <span class="ic">i</span>
+          <div><b>可暂停的状态</b>只有 DISPATCHED、ACKED、RUNNING；PAUSING / PAUSED / PAUSE_FAILED / WAITING_FOR_PAUSE 属于暂停族。普通恢复会沿用原任务包、原会话与 checkpoint。</div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="sec" id="package">
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <div><h2>任务包与执行胶囊</h2><p>执行器不直接读平台数据库。它拿到的是一份冻结的 zip 快照，解压后就地挂载为执行规范。</p></div>
+        </div>
+        <div class="pkg">
+          <div>
+            <div class="tree" aria-label="任务包目录结构">
+<span class="f">&lt;dispatch&gt;.zip</span>
+├── <span class="f">manifest.json</span>        <span class="c">// schemaVersion=autoWonder.taskPackage.v1</span>
+├── <span class="f">workitem.md</span>          <span class="c">// 工单标题 + 正文</span>
+├── <span class="f">clarification.md</span>     <span class="opt">// 需求澄清材料（可选）</span>
+├── <span class="f">identity.json</span>        <span class="c">// 身份：name / roleCode / 职责 / 操作规则</span>
+├── <span class="f">sdlc.json</span>            <span class="c">// 当前步骤定义 + 产物契约 + 完成门</span>
+├── <span class="f">skills.json</span>          <span class="c">// 技能清单</span>
+├── <span class="d">skills/</span>              <span class="c">// 每个技能的 SKILL.md 与脚本</span>
+├── <span class="f">repos.json</span>           <span class="c">// 仓库 + 凭据引用 / 检出方式</span>
+├── <span class="f">roster.json</span>          <span class="c">// 队友清单：数字人小队 + 相关真人</span>
+├── <span class="d">memory/</span>              <span class="c">// 记忆，按类型分文件</span>
+└── <span class="d">teammates/</span>           <span class="c">// 上一轮队友的 conclusion.md + artifacts</span>
+            </div>
+            <div class="toggle-row" role="group" aria-label="切换任务包视角">
+              <button type="button" data-pkg="snapshot" aria-pressed="true">冻结快照</button>
+              <button type="button" data-pkg="live" aria-pressed="false">在线配置</button>
+            </div>
+            <div class="panel is-on" data-panel="snapshot">
+              <div class="card">
+                <h3>快照隔离：一次派发只认入队时的那一份</h3>
+                <p>打包发生在 PACKAGING。此后员工改身份、换技能、调模型，都不会改变这一轮执行。普通重试与暂停恢复复制原快照；只有显式「按最新流程重启」才会换轮，且旧轮会被隔离。</p>
+              </div>
+            </div>
+            <div class="panel" data-panel="live">
+              <div class="card">
+                <h3>在线配置：影响的是下一次新派发</h3>
+                <p>员工的在线版本、能力绑定、记忆与默认执行器，决定新派发会打包什么。编辑中的草稿版本不会生效，只有评审通过并上线后才进入新快照。</p>
+              </div>
+            </div>
+          </div>
+          <div class="pkg-side">
+            <div class="card">
+              <h3>manifest.json 关键字段</h3>
+              <table class="kv">
+                <tr><td>schemaVersion</td><td>autoWonder.taskPackage.v1</td></tr>
+                <tr><td>tenantId / workitemId</td><td>空间与工单边界</td></tr>
+                <tr><td>dispatchId / attempt</td><td>本次派发与尝试轮次</td></tr>
+                <tr><td>sdlcId / sdlcStepId</td><td>当前绑定的流程与步骤</td></tr>
+                <tr><td>agentId / agentVersionId</td><td>具体到员工版本，保证可复现</td></tr>
+                <tr><td>roleCode / roleName</td><td>执行角色</td></tr>
+                <tr><td>fileDigests</td><td>逐文件 sha256，用于完整性校验</td></tr>
+                <tr><td>teammates</td><td>上一轮队友结论与产物目录</td></tr>
+              </table>
+            </div>
+            <div class="card">
+              <h3>为什么是「包」而不是「直连」</h3>
+              <p>一是上下文一致：身份、技能、步骤、队友产物同批冻结；二是大文件走 OSS 预签名，不占用 WebSocket；三是执行端可校验、可复现；四是恢复时能按原快照继续，而不是悄悄使用当前配置。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="sec" id="protocol">
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <div><h2>通信协议</h2><p>服务端与执行器之间只有一条 WebSocket 长连，全部动作都是带 type 的 JSON 帧。点击查看示例。</p></div>
+        </div>
+        <div class="frames">
+          <div class="frame-list" id="frameList" role="group" aria-label="协议帧列表"></div>
+          <div class="code-box">
+            <div class="code-head">
+              <span class="title" id="codeTitle">TASK_DISPATCH</span>
+              <span class="note" id="codeNote">下发 · 一次派发进入 DISPATCHED</span>
+            </div>
+            <pre data-code="TASK_DISPATCH" class="is-on">{
+  "type": "TASK_DISPATCH",
+  "dispatchId": 300001,
+  "executorId": 900001,
+  "tenantId": 100001,
+  "workitemId": 500001,
+  "attempt": 1,
+  "downloadUrl": "https://&lt;oss&gt;/&lt;presigned&gt;.zip",
+  "md5": "3bb338675acb7bd6fb050e6415a3d3a6",
+  "size": 20481
+}</pre>
+            <pre data-code="TASK_ACK">{
+  "type": "TASK_ACK",
+  "dispatchId": 300001
+}</pre>
+            <pre data-code="TASK_PROGRESS">{
+  "type": "TASK_PROGRESS",
+  "dispatchId": 300001,
+  "resultSummary": "step.started"
+}</pre>
+            <pre data-code="TASK_RESULT">{
+  "type": "TASK_RESULT",
+  "dispatchId": 300001,
+  "success": true,
+  "resultSummary": "已完成并产出交付物",
+  "error": ""
+}</pre>
+            <pre data-code="TASK_HANDOFF">{
+  "type": "TASK_HANDOFF",
+  "dispatchId": 300001,
+  "workitemId": 500001,
+  "to": "reviewer",
+  "toType": "AGENT",
+  "nextRole": "reviewer",
+  "reason": "编码与自测完成，交接评审"
+}</pre>
+            <pre data-code="HEARTBEAT">{
+  "type": "HEARTBEAT",
+  "protocolFeatures": ["TASK_PACKAGE_SIGNATURE_V1", "DEBUG_LOG_V1"]
+}</pre>
+          </div>
+        </div>
+        <div class="grid g3" style="margin-top:16px">
+          <div class="card"><h3>连接即身份</h3><p>执行器启动时带服务端签发的 executorId + token；连接 /ws/executor 时校验，并登记在线表。没有在线执行器，就不会产生派发。</p></div>
+          <div class="card"><h3>心跳即路由</h3><p>周期心跳刷新 90 秒 TTL。多节点部署时，本节点没有会话就经 Redis 广播找到持有会话的节点，再定向投递。</p></div>
+          <div class="card"><h3>上报即事实</h3><p>进度帧写入 dispatch_runtime_event，工单详情可按步骤展示实时进度；结果帧才驱动派发进入终态。</p></div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="sec" id="sdlc">
+        <div class="sec-head">
+          <span class="sec-num">07</span>
+          <div><h2>SDLC 与交接</h2><p>这是最容易误解的一层：SDLC 是数字员工的执行手册，不是平台的全局工作流引擎。</p></div>
+        </div>
+        <div class="two">
+          <div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <span class="fi-ic">是</span>
+                <div><h4>SDLC 是员工内部 runbook</h4><p>步骤里写清指令、检查清单、完成门、超时、重试预算、处理器与进入时的状态码。执行器按 sdlc.json 一步步跑，AI 的自主判断只发生在步骤内部。</p></div>
+              </div>
+              <div class="flow-item alt">
+                <span class="fi-ic">否</span>
+                <div><h4>它不是跨员工的自动路由</h4><p>派发完成只关闭本次派发。下一棒由执行器通过 TASK_HANDOFF 或平台 API 显式声明，平台再解析目标员工与目标流程。</p></div>
+              </div>
+              <div class="flow-item">
+                <span class="fi-ic">⇄</span>
+                <div><h4>唯一的自动状态推进</h4><p>派发开始执行时，仍处于 INIT 类别的工单会自动推进到模板的第一个 IN_PROGRESS 节点；执行成功或失败都不直接改业务状态。</p></div>
+              </div>
+            </div>
+            <div class="sub">sdlc_step 关键字段</div>
+            <table class="step-table">
+              <tr><th>字段</th><th>作用</th></tr>
+              <tr><td>instructionMd</td><td>该步骤给执行者的完整指令</td></tr>
+              <tr><td>checklistJson</td><td>自检清单，作为完成门的一部分</td></tr>
+              <tr><td>gatePolicyJson</td><td>完成门的判定策略</td></tr>
+              <tr><td>handlerType / handlerRoleRef</td><td>由谁执行：数字员工或真人角色</td></tr>
+              <tr><td>timeoutSeconds / retryBudget</td><td>超时与重试预算</td></tr>
+              <tr><td>statusOnEnterCode</td><td>进入该步骤时工单推进到的状态节点</td></tr>
+              <tr><td>onSuccess / onFail</td><td>步骤自身的成功 / 失败处理定义</td></tr>
+            </table>
+          </div>
+          <div>
+            <div class="callout" style="margin-top:0">
+              <span class="ic">!</span>
+              <div><b>实现注记：</b><code style="font-family:var(--mono);font-size:11.5px;color:var(--accent-text)">SdlcDriver</code> 的代码注释明确：派发完成不再驱动 SDLC 路由。SDLC 是 agent-internal workflow / runbook，下一跳由执行器显式交接。</div>
+            </div>
+            <div class="sub">交接怎么解析</div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <span class="fi-ic">1</span>
+                <div><h4>产物声明目标</h4><p>执行端在 handoff-proposal.json 写入 nextOwner、nextRole、summary，经 TASK_HANDOFF 上报。to 是角色或名字字符串，不是数字用户 ID。</p></div>
+              </div>
+              <div class="flow-item alt">
+                <span class="fi-ic">2</span>
+                <div><h4>AGENT：按角色解析在线员工</h4><p>切到目标员工的 SDLC 第一步，更新负责人并 enqueue 新派发。目标没有 SDLC / 步骤会被拒绝；自动交接最多 5 次，超过转人工。</p></div>
+              </div>
+              <div class="flow-item">
+                <span class="fi-ic">3</span>
+                <div><h4>HUMAN：停止自动调度</h4><p>负责人置为真人。目标解析失败时回退到指派操作人或空间管理员；解析不到有效成员则拒绝交接。</p></div>
+              </div>
+              <div class="flow-item">
+                <span class="fi-ic">↺</span>
+                <div><h4>幂等与防重放</h4><p>同一源派发的重复交接只对应一次下游派发；被评论返工取代或已取消的源派发，交接会被拒绝。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="sec" id="agents">
+        <div class="sec-head">
+          <span class="sec-num">08</span>
+          <div><h2>数字员工与小队</h2><p>员工是带版本的配置对象，小队是协作 roster。两者都通过评审与快照进入执行。</p></div>
+        </div>
+        <div class="ver-flow" aria-label="员工版本生命周期">
+          <div class="ver rev"><b>DRAFT</b><small>编辑草稿：身份、职责、SDLC、技能、记忆、仓库权限</small><span class="badge">可编辑</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="ver rev"><b>PENDING_REVIEW</b><small>提交评审：等待管理员审批，不可直接上线</small><span class="badge">待审核</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="ver on"><b>ONLINE</b><small>在线版本：新派发会冻结这一版本；同一员工可挂多个执行器</small><span class="badge">可调度</span></div>
+        </div>
+        <div class="grid g3" style="margin-top:14px">
+          <div class="card"><h3>执行器是员工的运行端</h3><p>创建时签发 executorId + token，绑定到具体员工。启动配置包含 model、reasoningEffort、contextWindow、memoryMode；状态为 OFFLINE / ONLINE / BUSY。</p></div>
+          <div class="card"><h3>小队定义协作边界</h3><p>squad 与 squad_member 描述角色与成员。出厂提供独立开发者、开发+评审双人组、标准研发交付小队、全链路研发协作小队四套模板。</p></div>
+          <div class="card"><h3>流程分析有明确契约</h3><p>小队流程分析使用 workflow-v1：节点 MEMBER / HUMAN / EXTERNAL / UNRESOLVED，边 HANDOFF / REWORK / ESCALATION，所有结论必须附证据引用。</p></div>
+        </div>
+        <div class="sub">提交前必须通过的七项检查</div>
+        <div class="check-grid">
+          <div class="check"><span class="tick">✓</span>成员覆盖：每位成员恰好一个节点</div>
+          <div class="check"><span class="tick">✓</span>证据准确：引用原文可定位</div>
+          <div class="check"><span class="tick">✓</span>路径完整：成员可达且可返回</div>
+          <div class="check"><span class="tick">✓</span>目标可解析：交接目标真实存在</div>
+          <div class="check"><span class="tick">✓</span>主路径一致：至少一条主路径</div>
+          <div class="check"><span class="tick">✓</span>不确定披露：缺配置如实标注</div>
+          <div class="check"><span class="tick">✓</span>Schema 完整：字段与类型合法</div>
+          <div class="check"><span class="tick">✓</span>评审通过：七项全 PASSED 才提交</div>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="sec" id="reliability">
+        <div class="sec-head">
+          <span class="sec-num">09</span>
+          <div><h2>可靠性与边界</h2><p>框架的确定性来自这些机制，而不是模型的自律。</p></div>
+        </div>
+        <div class="rel-grid">
+          <div class="rel"><h4>在线与路由</h4><p>心跳刷新 <code>exec:online</code> / <code>agent:execs</code> 的 90 秒 TTL；掉线自动失效，不再派发。多节点通过 Redis 广播定位会话所在节点。</p></div>
+          <div class="rel"><h4>暂停与恢复</h4><p>仅 DISPATCHED / ACKED / RUNNING 可暂停。恢复沿用原任务包、原会话与 checkpoint；旧流程被禁用时普通恢复会被拒绝并保留暂停点。</p></div>
+          <div class="rel"><h4>流程快照与换轮</h4><p>入队时冻结 SDLC、步骤、员工版本与轮次来源。「按最新流程重启」只对已暂停的正式执行开放，旧轮隔离，产物与回执保留。</p></div>
+          <div class="rel"><h4>外部操作幂等</h4><p>PR、外部评论、云写操作使用稳定的 <code>operationKey</code> 与请求摘要，按 claim / complete / reconcile 执行，避免重复外部副作用。</p></div>
+          <div class="rel"><h4>权限与隔离</h4><p>所有查询按工作空间隔离；成员三档访问等级；执行器 token 只对应一个员工与空间，跨空间请求失败关闭。</p></div>
+          <div class="rel"><h4>人工边界</h4><p>目标不可解析、自动交接超过上限、高风险步骤，都会回退到真人。AI 不越过平台定义的风险边界。</p></div>
+        </div>
+        <div class="callout warn">
+          <span class="ic">!</span>
+          <div><b>边界说明：</b>AutoWonder 负责「谁在什么时候、拿着什么上下文、按什么手册、执行到哪一步」。代码仓库、部署与发布仍由对应执行者按其流程操作；框架记录事实、门禁与外部回执，不替代外部系统的权威状态。</div>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="sec" id="delivery">
+        <div class="sec-head">
+          <span class="sec-num">10</span>
+          <div><h2>一条交付主线</h2><p>不同小队可以裁剪步骤，但主线一致。点击步骤查看输入、产出与门禁。</p></div>
+        </div>
+        <div class="timeline" id="timeline" role="group" aria-label="交付主线步骤"></div>
+        <div class="tl-detail" id="tlDetail" aria-live="polite"></div>
+        <div class="callout">
+          <span class="ic">i</span>
+          <div><b>设计评审是交付主线里的一环：</b>设计版本从 DRAFT 提交为 PENDING_REVIEW，评审通过后才进入 CONFIRMED；确认版本不可变，代码与需求说明绑定同一个 SHA，避免「文档说一套、实现做一套」。</div>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="sec" id="index">
+        <div class="sec-head">
+          <span class="sec-num">11</span>
+          <div><h2>代码索引</h2><p>本页每一条结论都能在仓库里找到出处。点击行尾按钮可复制路径。</p></div>
+        </div>
+        <table class="idx-table">
+          <thead><tr><th>主题</th><th>位置</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>调度与协议全景</td><td><code>docs/scheduler-executor-protocol.md</code></td><td><button class="copy" data-copy="docs/scheduler-executor-protocol.md" type="button">复制</button></td></tr>
+            <tr><td>派发状态常量</td><td><code>src/main/java/com/aliyun/autowonder/dispatch/DispatchStatus.java</code></td><td><button class="copy" data-copy="src/main/java/com/aliyun/autowonder/dispatch/DispatchStatus.java" type="button">复制</button></td></tr>
+            <tr><td>派发服务与调度</td><td><code>src/main/java/com/aliyun/autowonder/dispatch/DispatchService.java</code></td><td><button class="copy" data-copy="src/main/java/com/aliyun/autowonder/dispatch/DispatchService.java" type="button">复制</button></td></tr>
+            <tr><td>交接解析</td><td><code>src/main/java/com/aliyun/autowonder/dispatch/HandoffService.java</code></td><td><button class="copy" data-copy="src/main/java/com/aliyun/autowonder/dispatch/HandoffService.java" type="button">复制</button></td></tr>
+            <tr><td>SDLC 推进边界</td><td><code>src/main/java/com/aliyun/autowonder/dispatch/SdlcDriver.java</code></td><td><button class="copy" data-copy="src/main/java/com/aliyun/autowonder/dispatch/SdlcDriver.java" type="button">复制</button></td></tr>
+            <tr><td>小队流程契约</td><td><code>src/main/resources/workflow/workflow-v1.schema.json</code></td><td><button class="copy" data-copy="src/main/resources/workflow/workflow-v1.schema.json" type="button">复制</button></td></tr>
+            <tr><td>PRD 版本生命周期</td><td><code>src/main/java/com/aliyun/autowonder/prd/PrdVersionStatus.java</code></td><td><button class="copy" data-copy="src/main/java/com/aliyun/autowonder/prd/PrdVersionStatus.java" type="button">复制</button></td></tr>
+            <tr><td>数据模型</td><td><code>docs/autowonder-schema.sql</code></td><td><button class="copy" data-copy="docs/autowonder-schema.sql" type="button">复制</button></td></tr>
+            <tr><td>MCP 协作工具</td><td><code>docs/mcp-collaboration-and-config-tools.md</code></td><td><button class="copy" data-copy="docs/mcp-collaboration-and-config-tools.md" type="button">复制</button></td></tr>
+            <tr><td>平台智能体调用</td><td><code>docs/platform-intelligence.md</code></td><td><button class="copy" data-copy="docs/platform-intelligence.md" type="button">复制</button></td></tr>
+            <tr><td>工作流快照与换轮</td><td><code>docs/dispatch-workflow-rounds.md</code></td><td><button class="copy" data-copy="docs/dispatch-workflow-rounds.md" type="button">复制</button></td></tr>
+            <tr><td>前端页面路由</td><td><code>frontend/src/app/router.tsx</code></td><td><button class="copy" data-copy="frontend/src/app/router.tsx" type="button">复制</button></td></tr>
+          </tbody>
+        </table>
+        <footer>
+          <div class="fnote">本页依据当前仓库中的代码与文档整理，用于讲解框架原理；不包含任何真实凭据、内网地址或带认证参数的链接。产品细节以仓库实现为准。</div>
+          <div>AutoWonder Community<br/>Framework Explainer</div>
+        </footer>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* progress + scrollspy */
+  var progress = $('#readProgress');
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var navButtons = $$('#railNav button');
+  function activate(id) {
+    navButtons.forEach(function (b) { b.setAttribute('aria-current', b.dataset.target === id ? 'true' : 'false'); });
+  }
+  navButtons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.dataset.target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  if (typeof IntersectionObserver === 'function') {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) activate(e.target.id);
+      });
+    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+    navButtons.forEach(function (b) {
+      var el = document.getElementById(b.dataset.target);
+      if (el) observer.observe(el);
+    });
+  }
+
+  /* architecture */
+  var layerData = {
+    entry: {
+      title: 'L1 交互层 · 入口',
+      items: [
+        'Web 控制台：工作台、工单与看板、执行记录、设计评审、设置。路由入口在 <code>frontend/src/app/router.tsx</code>。',
+        'IM 通道：钉钉 / 飞书群聊，通知与协作入口。',
+        '个人 MCP：<code>POST /api/mcp</code>，以工具形式完成工单协作与配置。',
+        '开放 REST API：Bearer JWT，工作空间上下文随 token 携带。',
+        '所有入口共用同一套成员等级：<code>READ_ONLY &lt; READ_WRITE &lt; ADMIN</code>。'
+      ]
+    },
+    platform: {
+      title: 'L2 平台服务层 · 业务事实',
+      items: [
+        '工单与状态机：<code>workitem</code>、<code>status_template</code>、<code>status_node</code>、<code>status_transition</code>。',
+        'PRD 设计版本：DRAFT → PENDING_REVIEW → CONFIRMED，确认后不可变。',
+        '数字员工与版本：草稿、待审核、在线；只有在线版本可被派发冻结。',
+        '小队、能力包、记忆、仓库权限、环境变量、通知与审计日志。',
+        '平台智能体（出厂 Chief of Staff）作为内部服务，复用同一套调度与执行能力。'
+      ]
+    },
+    dispatch: {
+      title: 'L3 调度层 · 派发生命周期',
+      items: [
+        '<code>DispatchService</code>：入队、选执行器、下发、确认、进度、结果、超时与暂停。',
+        '<code>PackageContextAssembler</code> + <code>TaskPackager</code>：冻结身份、技能、记忆、步骤、仓库与队友产物，打包上传 OSS。',
+        '<code>WsDispatchTransport</code>：本节点有会话直发，否则经 Redis 广播到持有会话的节点。',
+        '<code>HandoffService</code>：解析交接目标，切流程、改负责人、排下一棒；含回退与循环上限。',
+        '<code>Checkpoint / Recovery</code>：断线、重启与恢复，以持久化记录为准。'
+      ]
+    },
+    runtime: {
+      title: 'L4 执行层 · 隔离运行',
+      items: [
+        '<code>autowonder connect</code> 守护进程以 executorId + token 建立 <code>/ws/executor</code> 长连。',
+        '下载任务包并校验 md5 / 逐文件摘要，解压挂载为 capsule。',
+        '拉起本地 CLI agent（Qoder / Claude / Codex 等），按 <code>sdlc.json</code> 逐步执行。',
+        '上报 runtime event、结果、出口产物与 <code>handoff-proposal.json</code>。',
+        '执行器只信任平台下发的包与凭据，不直接访问平台数据库。'
+      ]
+    },
+    infra: {
+      title: 'L5 基础设施',
+      items: [
+        'MySQL 8：业务事实、派发记录、快照与审计的唯一持久化来源。',
+        'Redis：在线表、路由、agent→executor 集合、派发锁、跨节点广播。',
+        'OSS：任务包、产物与分享链接；下载使用预签名地址，不把存储凭据下发执行端。',
+        'WebSocket：服务端与执行器之间唯一的双向信道。',
+        'SLS 为可选集成；不作为框架运行的必需依赖。'
+      ]
+    }
+  };
+  var layerDetail = $('#layerDetail');
+  function renderLayer(key) {
+    var d = layerData[key];
+    if (!d) return;
+    layerDetail.innerHTML = '<h4>' + d.title + '</h4><ul>' + d.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    $$('#layerList .layer').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.layer === key ? 'true' : 'false');
+    });
+  }
+  $$('#layerList .layer').forEach(function (b) {
+    b.addEventListener('click', function () { renderLayer(b.dataset.layer); });
+  });
+  renderLayer('entry');
+
+  /* dispatch machine */
+  var statuses = {
+    PENDING: { label: '入队待调度', cls: '', desc: '派发已创建，等待获得派发锁并选定在线执行器。若员工没有在线执行器或打包失败，会直接进入 FAILED。', who: 'DispatchService.enqueue', store: 'dispatch.status = PENDING', next: 'PACKAGING' },
+    PACKAGING: { label: '冻结上下文并打包', cls: '', desc: '组装身份、技能、记忆、SDLC、仓库、小队 roster 与队友产物，生成 zip 上传 OSS，并生成短期预签名下载地址。', who: 'PackageContextAssembler + TaskPackager', store: '任务包 OSS 引用、md5、大小', next: 'DISPATCHED' },
+    DISPATCHED: { label: '已下发', cls: '', desc: 'TASK_DISPATCH 帧已推送。当前节点持有执行器会话则直发，否则经 Redis 广播到持有会话的节点。', who: 'WsDispatchTransport', store: 'dispatch.status = DISPATCHED', next: 'ACKED' },
+    ACKED: { label: '执行器已确认', cls: '', desc: '执行器回 TASK_ACK，开始下载任务包。幂等：重复确认不会重复推进。', who: 'InboundFrameRouter → onAck', store: 'dispatch.status = ACKED', next: 'RUNNING' },
+    RUNNING: { label: '执行中', cls: '', desc: '执行器开始运行并上报 TASK_PROGRESS。结构化 runtime event 写入 dispatch_runtime_event，供工单详情按步骤展示进度。', who: 'onProgress', store: 'dispatch_runtime_event', next: 'SUCCEEDED / FAILED' },
+    SUCCEEDED: { label: '执行成功', cls: 'is-ok', desc: '执行器回 TASK_RESULT(success=true)。本次派发关闭；下一棒若需要，由 TASK_HANDOFF 显式声明。', who: 'onResult', store: 'dispatch.status = SUCCEEDED', next: '由交接决定下一棒' },
+    FAILED: { label: '失败', cls: 'is-bad', desc: '打包失败、执行失败或结果上报失败。失败信息保留在派发记录与执行日志中。', who: 'onResult / 调度器', store: 'dispatch.status = FAILED', next: '重试或人工处理' },
+    TIMEOUT: { label: '超时', cls: 'is-warn', desc: '超过步骤或派发允许的时间。超时与失败分开记录，便于统计执行健康度。', who: '服务端超时判定', store: 'dispatch.status = TIMEOUT', next: '重试或人工处理' },
+    CANCELED: { label: '已取消', cls: 'is-bad', desc: '派发被取消。被取消的源派发不能再发起有效交接。', who: '平台操作', store: 'dispatch.status = CANCELED', next: '结束' },
+    PAUSING: { label: '暂停中', cls: 'is-pause', desc: '平台发起暂停，等待执行器确认。暂停族不属于执行终态。', who: 'DispatchPauseService', store: 'dispatch.status = PAUSING', next: 'PAUSED / PAUSE_FAILED' },
+    PAUSED: { label: '已暂停', cls: 'is-pause', desc: '执行已停下。普通恢复沿用原任务包、原会话与 checkpoint，不重新打包。', who: '执行器确认', store: 'dispatch.status = PAUSED', next: '恢复或按最新流程重启' },
+    PAUSE_FAILED: { label: '暂停失败', cls: 'is-pause', desc: '暂停未能完成，需要人工介入或等待下一轮状态收敛。', who: '执行器回报', store: 'dispatch.status = PAUSE_FAILED', next: '人工处理' },
+    WAITING_FOR_PAUSE: { label: '等待暂停', cls: 'is-pause', desc: '已受理暂停请求，等待执行器到达可暂停点后再进入 PAUSED。', who: '调度器', store: 'dispatch.status = WAITING_FOR_PAUSE', next: 'PAUSED' }
+  };
+  var chain = ['PENDING', 'PACKAGING', 'DISPATCHED', 'ACKED', 'RUNNING', 'SUCCEEDED'];
+  var branches = ['FAILED', 'TIMEOUT', 'CANCELED', 'PAUSING', 'PAUSED', 'WAITING_FOR_PAUSE', 'PAUSE_FAILED'];
+  var mainChain = $('#mainChain');
+  var branchRow = $('#branchRow');
+  chain.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'status ' + statuses[s].cls;
+    b.dataset.s = s;
+    b.setAttribute('aria-pressed', s === 'PENDING' ? 'true' : 'false');
+    b.innerHTML = '<span class="sname">' + s + '</span><span class="sdesc">' + statuses[s].label + '</span>';
+    b.addEventListener('click', function () { stopPlay(); selectStatus(s); });
+    mainChain.appendChild(b);
+  });
+  branches.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'status ' + statuses[s].cls;
+    b.dataset.s = s;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="sname">' + s + '</span><span class="sdesc">' + statuses[s].label + '</span>';
+    b.addEventListener('click', function () { stopPlay(); selectStatus(s); });
+    branchRow.appendChild(b);
+  });
+  var statusMain = $('#statusMain');
+  var statusFacts = $('#statusFacts');
+  function selectStatus(s) {
+    var d = statuses[s];
+    if (!d) return;
+    statusMain.innerHTML = '<div class="kicker">派发状态</div><h4>' + s + '</h4><p>' + d.desc + '</p>';
+    statusFacts.innerHTML =
+      '<dt>进入方式</dt><dd>' + d.who + '</dd>' +
+      '<dt>落库 / 记录</dt><dd><code>' + d.store + '</code></dd>' +
+      '<dt>下一步</dt><dd>' + d.next + '</dd>';
+    $$('#mainChain .status, #branchRow .status').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false');
+    });
+  }
+  selectStatus('PENDING');
+
+  var playTimer = null;
+  var playBtn = $('#playChain');
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    playBtn.textContent = '自动播放主链路';
+  }
+  playBtn.addEventListener('click', function () {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '停止播放';
+    var i = 0;
+    selectStatus(chain[0]);
+    playTimer = setInterval(function () {
+      i = (i + 1) % chain.length;
+      selectStatus(chain[i]);
+      if (i === chain.length - 1) {
+        setTimeout(function () { if (playTimer) { stopPlay(); } }, 1600);
+      }
+    }, 1300);
+  });
+
+  /* task package toggle */
+  $$('.toggle-row button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.toggle-row button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $$('.panel').forEach(function (p) { p.classList.toggle('is-on', p.dataset.panel === b.dataset.pkg); });
+    });
+  });
+
+  /* frames */
+  var frameMeta = {
+    TASK_DISPATCH: { dir: 'down', desc: '下发一次派发（含预签名下载地址）', note: '下发 · 一次派发进入 DISPATCHED' },
+    TASK_ACK: { dir: 'up', desc: '执行器确认收到派发', note: '上行 · DISPATCHED → ACKED' },
+    TASK_PROGRESS: { dir: 'up', desc: '执行进度与 runtime event', note: '上行 · ACKED/DISPATCHED → RUNNING' },
+    TASK_RESULT: { dir: 'up', desc: '执行结束与结果摘要', note: '上行 · 驱动派发进入终态' },
+    TASK_HANDOFF: { dir: 'up', desc: '交接下一跳', note: '上行 · 解析目标员工或真人' },
+    HEARTBEAT: { dir: 'up', desc: '保活与协议能力协商', note: '上行 · 刷新 90 秒在线 TTL' }
+  };
+  var frameList = $('#frameList');
+  Object.keys(frameMeta).forEach(function (k, idx) {
+    var m = frameMeta[k];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'frame-btn';
+    b.dataset.frame = k;
+    b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+    b.innerHTML = '<span class="dir ' + (m.dir === 'down' ? 'down' : 'up') + '">' + (m.dir === 'down' ? '下行' : '上行') + '</span><span><b>' + k + '</b><small>' + m.desc + '</small></span>';
+    b.addEventListener('click', function () { selectFrame(k); });
+    frameList.appendChild(b);
+  });
+  function selectFrame(k) {
+    $$('#frameList .frame-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.frame === k ? 'true' : 'false'); });
+    $$('.code-box pre').forEach(function (p) { p.classList.toggle('is-on', p.dataset.code === k); });
+    $('#codeTitle').textContent = k;
+    $('#codeNote').textContent = frameMeta[k].note;
+  }
+
+  /* timeline */
+  var steps = [
+    { key: 'clarify', name: '需求澄清', input: '工单正文、附件、圈选意见', output: '澄清材料（clarification）与待确认问题', gate: '关键问题由用户确认；阻塞项必须解决' },
+    { key: 'start', name: '启动', input: '澄清结果、员工与执行器状态', output: '交付意图与执行快照', gate: '员工在线、执行器可调度；工单从 INIT 推进到 IN_PROGRESS' },
+    { key: 'design', name: 'PRD 设计', input: '已澄清的需求', output: 'PRD 版本、预览入口与设计产物', gate: '版本从 DRAFT 到 CONFIRMED；确认后不可变' },
+    { key: 'dev', name: '开发', input: '任务包（身份、技能、步骤、仓库）', output: '代码变更、自测结果、handoff-proposal', gate: '步骤检查清单与完成门通过' },
+    { key: 'verify', name: '验证', input: '开发产物与验收条件', output: '验证证据与结论', gate: '验收条件逐条核对；未通过则返工' },
+    { key: 'review', name: '评审', input: '变更与证据', output: '评审意见（通过 / 退回）', gate: '退回则重新交接给开发角色' },
+    { key: 'deploy', name: '部署', input: '通过评审的变更与部署配置', output: '部署执行记录与外部回执', gate: '外部操作幂等回执确认成功' },
+    { key: 'test', name: '测试', input: '已部署环境与用例', output: '测试报告', gate: '关键路径通过；缺陷回退到对应角色' },
+    { key: 'deliver', name: '交付', input: '测试结论与产物', output: '交付结论、产物归档与通知', gate: '工单推进到完成节点；产物可追溯' }
+  ];
+  var timeline = $('#timeline');
+  var tlDetail = $('#tlDetail');
+  steps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tl-step';
+    b.dataset.step = s.key;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.innerHTML = '<span class="tl-dot">' + String(i + 1).padStart(2, '0') + '</span><span class="tl-label">' + s.name + '</span>';
+    b.addEventListener('click', function () { selectStep(s.key); });
+    timeline.appendChild(b);
+  });
+  function selectStep(key) {
+    var s = steps.filter(function (x) { return x.key === key; })[0];
+    if (!s) return;
+    tlDetail.innerHTML = '<h4>' + s.name + '</h4><div class="tl-cols">' +
+      '<div class="tlc"><b>输入</b>' + s.input + '</div>' +
+      '<div class="tlc"><b>产出</b>' + s.output + '</div>' +
+      '<div class="tlc"><b>门禁</b>' + s.gate + '</div></div>';
+    $$('#timeline .tl-step').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.step === key ? 'true' : 'false'); });
+  }
+  selectStep('clarify');
+
+  /* copy */
+  var toast = $('#toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 1800);
+  }
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.dataset.copy;
+      var done = function () { showToast('已复制：' + text); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { showToast('复制失败，请手动选中路径'); });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { showToast('复制失败，请手动选中路径'); }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

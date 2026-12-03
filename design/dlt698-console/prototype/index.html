@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1280" />
+  <title>DLT698 通信终端 · 调试工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">698</div>
+        <div class="brand-text">
+          <strong>DLT698 通信终端</strong>
+          <span>v0.1.0 · 原型演示</span>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="connection">
+          <span class="nav-icon">⇄</span><span>连接管理</span>
+        </button>
+        <button class="nav-item" data-view="console">
+          <span class="nav-icon">⌁</span><span>报文调试</span>
+        </button>
+        <button class="nav-item" data-view="parser">
+          <span class="nav-icon">⌗</span><span>帧解析</span>
+        </button>
+        <button class="nav-item" data-view="logs">
+          <span class="nav-icon">≡</span><span>通信日志</span>
+          <span class="nav-badge" id="logCount">0</span>
+        </button>
+        <button class="nav-item" data-view="dictionary">
+          <span class="nav-icon">◫</span><span>对象字典</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="mock-note">
+          <strong>模拟环境</strong>
+          <p>预览使用内置模拟设备返回数据，不连接真实串口或电表。</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="pageTitle">连接管理</h1>
+          <p id="pageSubtitle">配置串口或网络链路，建立与终端设备的通信连接</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="conn-pill" id="connPill">
+            <span class="dot"></span><span id="connPillText">未连接</span>
+          </div>
+          <button class="btn btn-ghost" id="headerConnBtn">去连接</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ========== 连接管理 ========== -->
+        <section class="view active" id="view-connection">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2>通信链路</h2>
+                <span class="tag tag-gray">桌面端</span>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>通信方式</label>
+                  <div class="segmented" id="linkMode">
+                    <button class="seg active" data-mode="serial">串口 RS485</button>
+                    <button class="seg" data-mode="tcp-client">TCP 客户端</button>
+                    <button class="seg" data-mode="tcp-server">TCP 服务端</button>
+                    <button class="seg" data-mode="infrared">红外</button>
+                  </div>
+                </div>
+                <div id="serialFields">
+                  <div class="row-3">
+                    <div class="field">
+                      <label>串口号</label>
+                      <select id="portName">
+                        <option>COM3</option>
+                        <option>COM4</option>
+                        <option>/dev/ttyUSB0</option>
+                        <option>/dev/ttyS1</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>波特率</label>
+                      <select id="baudRate">
+                        <option>2400</option>
+                        <option selected>9600</option>
+                        <option>19200</option>
+                        <option>38400</option>
+                        <option>115200</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>校验位</label>
+                      <select id="parity">
+                        <option selected>偶校验 E</option>
+                        <option>无校验 N</option>
+                        <option>奇校验 O</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div id="tcpFields" class="hidden">
+                  <div class="row-3">
+                    <div class="field">
+                      <label>IP 地址</label>
+                      <input id="tcpHost" value="192.168.1.100" />
+                    </div>
+                    <div class="field">
+                      <label>端口</label>
+                      <input id="tcpPort" value="8899" />
+                    </div>
+                    <div class="field">
+                      <label>重连间隔</label>
+                      <select><option>3 秒</option><option>5 秒</option><option>10 秒</option></select>
+                    </div>
+                  </div>
+                </div>
+                <div class="row-3">
+                  <div class="field">
+                    <label>服务器地址 SA</label>
+                    <input id="addrSa" value="01" />
+                  </div>
+                  <div class="field">
+                    <label>客户机地址 CA</label>
+                    <input id="addrCa" value="01" />
+                  </div>
+                  <div class="field">
+                    <label>响应超时 (ms)</label>
+                    <input id="timeoutMs" value="3000" />
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-primary" id="connectBtn">连接</button>
+                  <button class="btn" id="disconnectBtn" disabled>断开</button>
+                  <span class="hint" id="connectHint">链路未建立，建立后才能发送报文。</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>链路状态</h2>
+                <span class="status-badge off" id="linkStatusBadge"><span class="dot"></span>未连接</span>
+              </div>
+              <div class="card-body">
+                <div class="stat-grid">
+                  <div class="stat"><span>发送帧</span><strong id="statTx">0</strong></div>
+                  <div class="stat"><span>接收帧</span><strong id="statRx">0</strong></div>
+                  <div class="stat"><span>校验错误</span><strong id="statErr">0</strong></div>
+                  <div class="stat"><span>超时</span><strong id="statTimeout">0</strong></div>
+                </div>
+                <div class="kv-list" id="deviceInfo">
+                  <div class="kv"><span>通信方式</span><b id="infoMode">串口 RS485 · COM3 · 9600</b></div>
+                  <div class="kv"><span>设备型号</span><b>—</b></div>
+                  <div class="kv"><span>协议版本</span><b>—</b></div>
+                  <div class="kv"><span>最后在线</span><b>—</b></div>
+                </div>
+                <div class="last-error hidden" id="lastError">
+                  <span class="tag tag-red">最近错误</span>
+                  <span id="lastErrorText"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt16">
+            <div class="card-head">
+              <h2>连接步骤</h2>
+              <span class="muted">建立链路后，建议按顺序完成以下步骤</span>
+            </div>
+            <div class="steps" id="connectSteps">
+              <div class="step" data-step="link"><i>1</i><div><b>建立物理链路</b><span>串口 / 网络连接成功</span></div></div>
+              <div class="step" data-step="pre"><i>2</i><div><b>预连接</b><span>链路层握手，确认地址</span></div></div>
+              <div class="step" data-step="app"><i>3</i><div><b>建立应用连接</b><span>协商协议版本与认证方式</span></div></div>
+              <div class="step" data-step="read"><i>4</i><div><b>读取对象</b><span>按 OAD 读取电表数据</span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 报文调试 ========== -->
+        <section class="view" id="view-console">
+          <div class="console-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2>请求构建</h2>
+                <span class="tag tag-blue">下行</span>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>操作类型</label>
+                  <select id="opType">
+                    <option value="preconnect">预连接 Link-Request</option>
+                    <option value="connect">建立应用连接 CONNECT-Request</option>
+                    <option value="get" selected>读取对象 GET-Request</option>
+                    <option value="set">设置对象 SET-Request</option>
+                    <option value="action">操作对象 ACTION-Request</option>
+                    <option value="custom">自定义报文</option>
+                  </select>
+                </div>
+
+                <div id="opFields">
+                  <div data-op="preconnect" class="op-block hidden">
+                    <div class="row-2">
+                      <div class="field"><label>客户机地址 CA</label><input data-bind="ca" value="01" /></div>
+                      <div class="field"><label>期望服务器地址</label><input data-bind="sa" value="01" /></div>
+                    </div>
+                    <div class="field"><label>链路超时</label><select><option>默认 60 秒</option><option>30 秒</option><option>120 秒</option></select></div>
+                  </div>
+
+                  <div data-op="connect" class="op-block hidden">
+                    <div class="row-2">
+                      <div class="field"><label>协议版本</label><select><option>DL/T 698.45-2017</option></select></div>
+                      <div class="field"><label>认证方式</label><select><option>无认证</option><option>密码认证</option><option>安全认证</option></select></div>
+                    </div>
+                  </div>
+
+                  <div data-op="get" class="op-block">
+                    <div class="field">
+                      <label>对象标识 OAD</label>
+                      <div class="inline">
+                        <select id="getOad"></select>
+                        <button class="btn btn-sm" id="fromDictBtn">从字典选择</button>
+                      </div>
+                    </div>
+                    <div class="row-2">
+                      <div class="field">
+                        <label>读取模式</label>
+                        <select id="getMode">
+                          <option>按对象属性读取</option>
+                          <option>按记录型读取</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label>属性序号</label>
+                        <input id="getAttr" value="02" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-op="set" class="op-block hidden">
+                    <div class="field"><label>对象标识 OAD</label><select id="setOad"></select></div>
+                    <div class="row-2">
+                      <div class="field"><label>数据类型</label><select><option>unsigned long</option><option>octet-string</option><option>date-time</option><option>double-long</option></select></div>
+                      <div class="field"><label>写入值</label><input id="setValue" value="123456" /></div>
+                    </div>
+                  </div>
+
+                  <div data-op="action" class="op-block hidden">
+                    <div class="field"><label>对象标识 OAD</label><select id="actionOad"></select></div>
+                    <div class="row-2">
+                      <div class="field"><label>方法序号</label><input value="01" /></div>
+                      <div class="field"><label>参数</label><input value="01" /></div>
+                    </div>
+                  </div>
+
+                  <div data-op="custom" class="op-block hidden">
+                    <div class="field">
+                      <label>APDU 十六进制</label>
+                      <textarea id="customApdu" rows="5" placeholder="例如：05 01 02 00 02 00">05 01 02 00 02 00</textarea>
+                      <span class="hint">仅填写应用层 APDU，帧头与校验自动生成。</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="abnormal-row">
+                  <label class="switch-label"><input type="checkbox" id="abnormalToggle" /> 模拟异常响应</label>
+                  <select id="abnormalType" disabled>
+                    <option value="timeout">设备无响应（超时）</option>
+                    <option value="error">错误响应（DAR 对象未定义）</option>
+                    <option value="fcs">返回帧 FCS 错误</option>
+                  </select>
+                </div>
+
+                <div class="preview-box">
+                  <div class="preview-head"><span>下行帧预览</span><span class="mono" id="frameLen">—</span></div>
+                  <pre class="hex" id="framePreview">—</pre>
+                  <div class="preview-foot">
+                    <span class="hint">帧头 68 · 长度 · 控制域 · 地址域 · HCS · APDU · FCS · 16</span>
+                    <button class="btn btn-sm" id="copyFrameBtn">复制</button>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <button class="btn btn-primary" id="sendBtn">发送报文</button>
+                  <button class="btn" id="resetBtn">重置</button>
+                  <span class="hint" id="sendHint"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>响应解析</h2>
+                <span class="tag tag-green">上行</span>
+              </div>
+              <div class="card-body" id="responseBody">
+                <div class="empty" id="respEmpty">
+                  <div class="empty-icon">⌁</div>
+                  <p>发送请求后，这里会展示设备返回的响应帧与解析结果。</p>
+                </div>
+                <div class="hidden" id="respLoading">
+                  <div class="loading-row"><span class="spinner"></span>等待设备响应…</div>
+                </div>
+                <div class="hidden" id="respContent">
+                  <div class="resp-summary" id="respSummary"></div>
+                  <div class="sub-title">帧结构</div>
+                  <table class="table compact" id="respFields"></table>
+                  <div class="sub-title">应用层数据</div>
+                  <div class="data-list" id="respData"></div>
+                  <div class="sub-title">原始报文</div>
+                  <pre class="hex" id="respRaw"></pre>
+                  <div class="card-actions">
+                    <button class="btn btn-sm" id="retryBtn">重新发送</button>
+                    <button class="btn btn-sm" id="toParserBtn">在帧解析中打开</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 帧解析 ========== -->
+        <section class="view" id="view-parser">
+          <div class="card">
+            <div class="card-head">
+              <h2>十六进制报文</h2>
+              <div class="inline">
+                <button class="btn btn-sm" id="sampleFrameBtn">载入示例</button>
+                <button class="btn btn-sm" id="clearFrameBtn">清空</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <textarea id="parseInput" rows="4" placeholder="粘贴完整帧，例如：68 0D 00 68 43 01 01 ... 16"></textarea>
+              <div class="card-actions">
+                <button class="btn btn-primary" id="parseBtn">解析报文</button>
+                <span class="hint">支持带空格、换行或连续十六进制字符。</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2 mt16" id="parseResult">
+            <div class="card">
+              <div class="card-head"><h2>解析结果</h2><span id="parseBadge"></span></div>
+              <div class="card-body">
+                <div class="empty" id="parseEmpty">
+                  <div class="empty-icon">⌗</div>
+                  <p>输入报文后解析，检查帧结构、校验与 APDU 内容。</p>
+                </div>
+                <div id="parseDetail" class="hidden">
+                  <div id="parseBanner"></div>
+                  <table class="table compact" id="parseFields"></table>
+                  <div class="sub-title">APDU</div>
+                  <div class="data-list" id="parseApdu"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>字段说明</h2></div>
+              <div class="card-body">
+                <table class="table compact">
+                  <thead><tr><th>字段</th><th>长度</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr><td>帧头</td><td>1 B</td><td>固定 68H</td></tr>
+                    <tr><td>长度域 L</td><td>2 B</td><td>控制域至用户数据结束的字节数，低字节在前</td></tr>
+                    <tr><td>帧头 68H</td><td>1 B</td><td>固定 68H</td></tr>
+                    <tr><td>控制域 C</td><td>1 B</td><td>方向、启动标志、帧类型</td></tr>
+                    <tr><td>地址域 A</td><td>2 B</td><td>服务器地址 SA + 客户机地址 CA（示例）</td></tr>
+                    <tr><td>帧头校验 HCS</td><td>2 B</td><td>CRC-16/X-25，覆盖 68H … 地址域</td></tr>
+                    <tr><td>用户数据 APDU</td><td>可变</td><td>应用层协议数据单元</td></tr>
+                    <tr><td>帧校验 FCS</td><td>2 B</td><td>CRC-16/X-25，覆盖 68H … APDU</td></tr>
+                    <tr><td>结束符</td><td>1 B</td><td>固定 16H</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 通信日志 ========== -->
+        <section class="view" id="view-logs">
+          <div class="card">
+            <div class="card-head">
+              <h2>通信日志</h2>
+              <div class="inline">
+                <button class="btn btn-sm" id="exportBtn">导出日志</button>
+                <button class="btn btn-sm" id="clearLogsBtn">清空</button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="chips" id="logFilter">
+                <button class="chip active" data-filter="all">全部</button>
+                <button class="chip" data-filter="down">下行</button>
+                <button class="chip" data-filter="up">上行</button>
+                <button class="chip" data-filter="error">异常</button>
+              </div>
+              <input class="search" id="logSearch" placeholder="搜索服务器地址或报文关键字" />
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+              <table class="table" id="logTable">
+                <thead>
+                  <tr><th>时间</th><th>方向</th><th>类型</th><th>服务器地址</th><th>长度</th><th>结果</th><th>帧摘要</th><th></th></tr>
+                </thead>
+                <tbody id="logBody"></tbody>
+              </table>
+              </div>
+              <div class="empty" id="logEmpty">
+                <div class="empty-icon">≡</div>
+                <p>暂无通信记录。连接设备并发送报文后，收发帧会记录在这里。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 对象字典 ========== -->
+        <section class="view" id="view-dictionary">
+          <div class="card">
+            <div class="card-head">
+              <h2>常用对象字典</h2>
+              <span class="muted">示例对象，实际以设备点表与协议标准为准</span>
+            </div>
+            <div class="toolbar">
+              <input class="search" id="dictSearch" placeholder="搜索对象名称或 OAD" />
+            </div>
+            <div class="card-body">
+              <table class="table" id="dictTable">
+                <thead>
+                  <tr><th>OAD</th><th>对象名称</th><th>对象类</th><th>属性</th><th>数据类型</th><th>单位</th><th></th></tr>
+                </thead>
+                <tbody id="dictBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 日志详情抽屉 -->
+  <div class="drawer-mask hidden" id="drawerMask">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">帧详情</h3>
+        <button class="btn btn-sm" id="drawerClose">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

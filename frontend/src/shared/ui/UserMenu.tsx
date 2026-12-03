@@ -1,7 +1,8 @@
-import { Dropdown } from 'antd';
+import { Avatar, Dropdown } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { LogoutOutlined } from '@ant-design/icons';
 import { AwStrokeIcon } from '@/shared/ui/AwStrokeIcon';
+import { humanAvatarColor } from '@/shared/ui/AiIdentity';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/shared/auth/store';
@@ -14,7 +15,8 @@ export function UserMenu() {
   const user = useAuthStore((s) => s.user);
   const refreshToken = useAuthStore((s) => s.refreshToken);
   const clear = useAuthStore((s) => s.clear);
-  const avatarText = Array.from(user?.nickname?.trim() || user?.username?.trim() || 'U')[0].toUpperCase();
+  const displayName = user?.nickname?.trim() || user?.username?.trim() || '';
+  const avatarText = Array.from(displayName || 'U')[0].toUpperCase();
   const handleLogout = async () => {
     if (refreshToken) {
       try { await logout(refreshToken); } catch { /* ignore */ }
@@ -32,15 +34,20 @@ export function UserMenu() {
 
   return (
     <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={['click']}>
-      <button type="button" aria-label={t('account.menu')} className="aw-user-avatar" style={{
-        width: 36, height: 36, padding: 0, flexShrink: 0,
-        display: 'grid', placeItems: 'center', background: 'transparent',
-        border: 'none', cursor: 'pointer',
-      }}>
-        <span className="aw-initial-mark" aria-hidden="true" style={{
-          width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center',
-          fontSize: 12, fontWeight: 600,
-        }}>{avatarText}</span>
+      <button type="button" aria-label={t('account.menu')} title={displayName || undefined}
+        className="aw-user-avatar aw-user-avatar--profile">
+        <Avatar
+          size={30}
+          style={{
+            backgroundColor: humanAvatarColor(displayName || 'U'),
+            color: '#fff',
+            fontSize: 12,
+            fontWeight: 600,
+            flexShrink: 0,
+          }}
+        >{avatarText}</Avatar>
+        {displayName ? <span className="aw-user-avatar-name">{displayName}</span> : null}
+        <AwStrokeIcon name="chev-d" size={12} className="aw-user-avatar-caret" />
       </button>
     </Dropdown>
   );

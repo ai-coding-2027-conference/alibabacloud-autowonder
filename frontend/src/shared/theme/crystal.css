@@ -232,6 +232,22 @@ html .aw-page-header-actions .ant-btn.aw-chief-entry-open:hover .aw-chief-icon {
 .aw-user-avatar:hover { filter: brightness(1.08); }
 .aw-user-avatar:active { filter: brightness(.95); }
 
+/* 顶栏头像显示：圆形头像 + 昵称 + 下拉箭头，点击展开账号菜单。 */
+html .aw-page-header-actions > .aw-user-avatar.aw-user-avatar--profile {
+  width: auto; height: 36px; padding: 0 6px; display: inline-flex; align-items: center; gap: 6px;
+  max-width: 210px; border: none; background: transparent; border-radius: 18px; cursor: pointer;
+}
+html .aw-page-header-actions > .aw-user-avatar.aw-user-avatar--profile:hover,
+html .aw-page-header-actions > .aw-user-avatar.aw-user-avatar--profile:active {
+  background: var(--aw-primary-weak); filter: none;
+}
+html .aw-page-header-actions > .aw-user-avatar.aw-user-avatar--profile:focus-visible {
+  outline: 2px solid var(--aw-primary); outline-offset: 1px;
+}
+.aw-user-avatar-name { min-width: 0; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--aw-text); }
+.aw-user-avatar-caret { color: var(--aw-text-2); flex-shrink: 0; }
+@media (max-width: 900px) { .aw-user-avatar-name { display: none; } }
+
 .aw-detail-title { display: flex; align-items: center; gap: 12px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 
 /* 原型 05 op-bar：底边框分隔（meta-row 不再画分隔线，分隔职责在操作条）；padding-bottom 12 无顶距（原型同） */
